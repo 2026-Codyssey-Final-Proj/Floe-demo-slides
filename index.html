@@ -3,851 +3,259 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Floe 데모를 코드로 배포하다 · 클라우드 컴퓨팅 3조 (PELOVA v3)</title>
+<title>Floe 데모를 코드로 배포하다 · 클라우드 컴퓨팅 3조</title>
+<meta name="description" content="클라우드 컴퓨팅 3조 발표 덱 v4 (15장): Terraform · GitHub Actions · Backstage로 Floe 데모를 AWS에 코드로 배포한 과정">
+<link rel="icon" href="assets/floro-icon.png">
 <link rel="stylesheet" href="deck.css">
 </head>
 <body>
-<div class="deck" id="deck">
+<main class="deck" id="deck">
 
-<!-- 1 표지 (Dark) -->
-<section class="slide dark on" style="background-image:url(assets/bg_dark.png)">
-  <img class="abs" src="assets/floro-icon.png" alt="Floe 아이콘" style="left:108px;top:92px;width:68px;height:68px;border-radius:16px">
-  <div class="abs" style="left:194px;top:98px;font-size:34px;font-weight:800;color:var(--dstrong);letter-spacing:0.01em">Floe · Cloud Computing Team 3</div>
-  <div class="abs" style="left:108px;top:276px;font-size:30px;font-weight:700;color:var(--dpstrong)">클라우드 컴퓨팅 팀별 과제 · 최신 PR #28 실측 아키텍처</div>
-  <h1 class="abs" style="left:104px;top:334px;font-size:112px;font-weight:800;line-height:1.06;letter-spacing:-0.04em;color:var(--dstrong)">Floe 데모를<br>코드로 배포하다</h1>
-  <div class="abs" style="left:108px;top:618px;font-size:35px;line-height:1.48;color:var(--dmuted)">상설 Backstage 포털과 GitHub Runner OIDC로<br>3개 층 Terraform 인프라를 자동 프로비저닝하다</div>
-  <div class="abs" style="left:108px;top:814px;width:720px;border-top:1px solid var(--dline);padding-top:24px;font-size:26px;line-height:1.68;color:var(--dtext)">
-    <b>이재엽</b>(PM · 발표) · <b>송해광 · 오성준 · 김주경 · 박민혁</b><br>
-    <span style="color:var(--dmuted)">발표일 2026.12.01 (화) 13:00 · origin/main (8096a01, PR #28 반영)</span>
-  </div>
-  <img class="abs" src="assets/win_cover.png" alt="Floe 소개 페이지 실행 화면" style="left:876px;top:254px;width:980px">
-  <img class="abs" src="assets/floro-peek.png" alt="창 위에서 빼꼼 내다보는 플로로" style="left:1540px;top:116px;width:210px">
-
-  <aside class="notes"><p>안녕하세요, 클라우드 컴퓨팅 3조 발표를 맡은 PM 이재엽입니다. 저희 발표 주제는 **"Floe 데모를 코드로 배포하다"**입니다.</p><p>AWS 콘솔에서 손으로 서버를 클릭해 만드는 대신, 상설 Backstage 셀프서비스 포털과 GitHub Runner OIDC를 이용해 3개 층의 Terraform 인프라를 자동으로 배포하고 정리하는 파이프라인을 구축했습니다. 팀원은 송해광, 오성준, 김주경, 박민혁, 그리고 저까지 다섯 명입니다.</p><p>`[30초]`</p></aside>
+<section class="slide dark on" aria-label="1 / 15">
+<img class="abs" src="assets/floro-icon.png" alt="" style="left:108px;top:108px;width:72px;height:72px;">
+<div class="abs" style="left:200px;top:112px;width:700px;height:64px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:40px;color:#9AA3B2;font-weight:400">클라우드 컴퓨팅 3조</span></div></div>
+<h1 class="abs" style="left:104px;top:300px;width:840px;height:300px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.08;white-space:pre-wrap"><span style="font-size:100px;color:#F4F6FA;font-weight:700">Floe 데모를</span></div><div style="line-height:1.08;white-space:pre-wrap"><span style="font-size:100px;color:#F4F6FA;font-weight:700">코드로 배포하다</span></div></h1>
+<div class="abs" style="left:108px;top:630px;width:800px;height:60px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:40px;color:#9AA3B2;font-weight:400">Terraform · GitHub Actions · Backstage</span></div></div>
+<div class="abs" style="left:108px;top:830px;width:780px;height:110px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.5;white-space:pre-wrap"><span style="font-size:40px;color:#F4F6FA;font-weight:700">이재엽 · 송해광 · 오성준 · 김주경 · 박민혁</span></div><div style="line-height:1.5;white-space:pre-wrap"><span style="font-size:32px;color:#9AA3B2;font-weight:400">2026.12.01 (화)</span></div></div>
+<img class="abs" src="assets/win_cover.png" alt="floe.ivyberyl-lab.com 소개 페이지 화면" style="left:980px;top:250px;width:832px;">
+<aside class="notes"><p>안녕하세요, 클라우드 컴퓨팅 3조 발표를 맡은 이재엽입니다. 저희는 팀 데모 Floe를 AWS에 손이 아니라 코드로 배포했습니다. 팀원은 송해광, 오성준, 김주경, 박민혁, 그리고 저까지 다섯 명입니다.</p></aside>
 </section>
 
-<!-- 2 평가표 지도 -->
-<section class="slide">
-  <div class="k">발표 순서 · 과제 평가 기준표 대응</div>
-  <h2>평가표 7개 항목(100점)을 순서대로 증명합니다</h2>
-  <div class="tbl-wrap" style="top:242px">
-    <table class="ptbl">
-      <colgroup><col style="width:14%"><col style="width:56%"><col style="width:14%"><col style="width:16%"></colgroup>
-      <thead><tr><th>항목 번호</th><th>과제 평가 세부 기준</th><th class="c">배점</th><th class="c">슬라이드</th></tr></thead>
-      <tbody>
-        <tr><td class="b">평가 1</td><td><b>프로젝트 개요</b> — 주제 선정 배경 · Floe 데모 배포 목표 세 가지</td><td class="c b">5점</td><td class="c mono" style="font-weight:700;color:var(--primary)">03 – 04</td></tr>
-        <tr><td class="b">평가 2</td><td><b>전체 시스템 구성도</b> — 교수님 예시 아키텍처 1:1 대조 · 전체 구성도 · 흐름도 · 기술 SPEC</td><td class="c b">10점</td><td class="c mono" style="font-weight:700;color:var(--primary)">05 – 08</td></tr>
-        <tr><td class="b">평가 3</td><td><b>개발 · 클라우드 배포</b> — 언어 · S3 상태 구조 · AI 협업 경계 · Terraform 4묶음 · PR #28 3층 배포 · 보안 · 포털</td><td class="c b">20점</td><td class="c mono" style="font-weight:700;color:var(--primary)">09 – 14</td></tr>
-        <tr><td class="b">평가 4</td><td><b>개발 소스 · 완성도</b> — 저장소 구조 지도 · 운영 중 / 검증 완료(plan·apply·destroy) / 동결 구분</td><td class="c b">20점</td><td class="c mono" style="font-weight:700;color:var(--primary)">15</td></tr>
-        <tr><td class="b">평가 5</td><td><b>기능 설명 · 시연</b> — 공개 주소 3화면 라이브 시연 · Backstage 3층 배포 파이프라인 검증 기록</td><td class="c b">25점</td><td class="c mono" style="font-weight:700;color:var(--primary)">16 – 17</td></tr>
-        <tr><td class="b">평가 6</td><td><b>팀별 역할</b> — 팀원 5명(이재엽 · 송해광 · 오성준 · 김주경 · 박민혁) 역할 및 산출물</td><td class="c b">10점</td><td class="c mono" style="font-weight:700;color:var(--primary)">18</td></tr>
-        <tr><td class="b">평가 7</td><td><b>가점 (Jira · GitHub · CI/CD)</b> — 실제 Jira KAN 보드 · 8단계 협업 파이프라인 · GitHub 실측 · 교훈</td><td class="c b">10점</td><td class="c mono" style="font-weight:700;color:var(--primary)">19 – 22</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="foot"><img src="assets/floro-icon.png" alt="">3조 · Floe 데모를 코드로 배포하다<span class="rub">과제 평가표 1~7 전체 지도 (100점)</span><b>02 / 22</b></div>
-
-  <aside class="notes"><p>발표는 교수님께서 제시해 주신 평가표 1번부터 7번까지 일곱 항목, 100점 만점 순서 그대로 진행하겠습니다.</p><p>표의 오른쪽 끝 열이 각 평가 항목을 증명하는 슬라이드 번호입니다. 배점이 가장 큰 3번 클라우드 배포(20점), 4번 개발 소스와 완성도(20점), 5번 시연(25점)에 가장 많은 장표를 배정했고, 모든 슬라이드 오른쪽 아래에 현재 어느 평가 항목인지 배지로 표시했습니다.</p><p>`[25초]`</p></aside>
+<section class="slide" aria-label="2 / 15">
+<h2 class="abs" style="left:108px;top:88px;width:1704px;height:110px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><span style="font-size:72px;font-weight:700;color:#14171F">평가표 1 ~ 7 순서대로 보여 드립니다</span></h2>
+<img class="abs" src="assets/floro-icon.png" alt="" style="left:108px;top:1016px;width:28px;height:28px;">
+<div class="abs" style="left:146px;top:1012px;width:760px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#697383;font-weight:400">3조 · Floe 데모를 코드로 배포하다</span></div></div>
+<div class="abs" style="left:1012px;top:1012px;width:800px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:right;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#697383;font-weight:400">평가표 지도     2 / 15</span></div></div>
+<table class="abs dt" style="left:108px;top:236px;width:1704px"><colgroup><col style="width:1064px"><col style="width:240px"><col style="width:400px"></colgroup><tr><th style="height:60px;font-size:30px">평가 항목</th><th style="height:60px;font-size:30px">배점</th><th style="height:60px;font-size:30px">보여 드리는 장</th></tr><tr><td style="height:94px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:42px;color:#14171F;font-weight:700">1  프로젝트 개요</span></div></td><td style="height:94px;background:#FFFFFF;text-align:center"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:42px;color:#354153;font-weight:400">5</span></div></td><td style="height:94px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:42px;color:#2B6BF3;font-weight:700">3</span></div></td></tr><tr><td style="height:94px;background:#F7F8FB;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:42px;color:#14171F;font-weight:700">2  전체 시스템 구성도</span></div></td><td style="height:94px;background:#F7F8FB;text-align:center"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:42px;color:#354153;font-weight:400">10</span></div></td><td style="height:94px;background:#F7F8FB;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:42px;color:#2B6BF3;font-weight:700">4 – 6</span></div></td></tr><tr><td style="height:94px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:42px;color:#14171F;font-weight:700">3  S/W · DBMS · AI · 클라우드 배포</span></div></td><td style="height:94px;background:#FFFFFF;text-align:center"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:42px;color:#354153;font-weight:400">20</span></div></td><td style="height:94px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:42px;color:#2B6BF3;font-weight:700">7 – 9</span></div></td></tr><tr><td style="height:94px;background:#F7F8FB;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:42px;color:#14171F;font-weight:700">4  개발 소스 · 완성도</span></div></td><td style="height:94px;background:#F7F8FB;text-align:center"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:42px;color:#354153;font-weight:400">20</span></div></td><td style="height:94px;background:#F7F8FB;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:42px;color:#2B6BF3;font-weight:700">10</span></div></td></tr><tr><td style="height:94px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:42px;color:#14171F;font-weight:700">5  발표 장표 · 기능 · 시연</span></div></td><td style="height:94px;background:#FFFFFF;text-align:center"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:42px;color:#354153;font-weight:400">25</span></div></td><td style="height:94px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:42px;color:#2B6BF3;font-weight:700">11 – 12  + 시연</span></div></td></tr><tr><td style="height:94px;background:#F7F8FB;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:42px;color:#14171F;font-weight:700">6  팀별 역할</span></div></td><td style="height:94px;background:#F7F8FB;text-align:center"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:42px;color:#354153;font-weight:400">10</span></div></td><td style="height:94px;background:#F7F8FB;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:42px;color:#2B6BF3;font-weight:700">13</span></div></td></tr><tr><td style="height:94px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:42px;color:#14171F;font-weight:700">7  가점 (Jira · GitHub · CI/CD)</span></div></td><td style="height:94px;background:#FFFFFF;text-align:center"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:42px;color:#354153;font-weight:400">10</span></div></td><td style="height:94px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:42px;color:#2B6BF3;font-weight:700">14 – 15</span></div></td></tr></table>
+<aside class="notes"><p>발표는 교수님 평가표 1번부터 7번 차례로 갑니다. 오른쪽 숫자가 그 항목을 보여 드리는 장입니다. 배점이 가장 큰 5번 시연은 11장과 12장에서 직접 보여 드립니다.</p></aside>
 </section>
 
-<!-- 3 선정 배경 -->
-<section class="slide">
-  <div class="k">평가 1 · 프로젝트 개요 (선정 배경)</div>
-  <h2>콘솔 수동 클릭 대신, 코드와 셀프서비스 포털로</h2>
-  <div class="term" style="left:108px;top:256px;width:820px;height:560px">
-    <div class="bar"><i></i><i></i><i></i><span>콘솔에서 손으로 서버를 만들 때의 문제</span></div>
-    <div style="padding:34px 40px;display:flex;flex-direction:column;gap:34px">
-      <div style="border-bottom:1px solid #232A36;padding-bottom:26px">
-        <div class="mono" style="font-size:21px;color:#FFBE80;font-weight:700">PROBLEM 01 · 이력 부재</div>
-        <div style="font-size:32px;font-weight:800;color:#F4F6FA;margin-top:6px">누가 무엇을 바꿨는지 기록이 안 남는다</div>
-        <div style="font-size:23px;color:#9AA3B2;margin-top:6px">콘솔 클릭 설정은 장애가 나도 변경 지점을 되돌릴 수 없음</div>
-      </div>
-      <div style="border-bottom:1px solid #232A36;padding-bottom:26px">
-        <div class="mono" style="font-size:21px;color:#FFBE80;font-weight:700">PROBLEM 02 · 환경 불일치</div>
-        <div style="font-size:32px;font-weight:800;color:#F4F6FA;margin-top:6px">만드는 사람마다 보안 그룹 · 디스크가 달라진다</div>
-        <div style="font-size:23px;color:#9AA3B2;margin-top:6px">수동 생성 시 포트 개방 실수와 누락된 태그로 비용·보안 위험 발생</div>
-      </div>
-      <div>
-        <div class="mono" style="font-size:21px;color:#FFBE80;font-weight:700">PROBLEM 03 · 장기 키 공유 위험</div>
-        <div style="font-size:32px;font-weight:800;color:#F4F6FA;margin-top:6px">5명이 쓰려면 AWS 액세스 키를 나눠 줘야 한다</div>
-        <div style="font-size:23px;color:#9AA3B2;margin-top:6px">장기 키와 TLS 개인 키를 수동 복사하면 유출 사고로 이어짐</div>
-      </div>
-    </div>
-  </div>
-  <div class="card" style="left:976px;top:256px;width:836px;height:560px;padding:0;overflow:hidden">
-    <div style="height:56px;background:var(--pweak);border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 28px;gap:12px;font-size:22px;font-weight:800;color:var(--pstrong)">
-      <img src="assets/floro-icon.png" alt="" style="width:24px;height:24px;border-radius:6px">우리 팀의 해결책 · Terraform + Backstage + OIDC
-    </div>
-    <div style="padding:34px 40px;display:flex;flex-direction:column;gap:34px">
-      <div style="border-bottom:1px solid var(--line);padding-bottom:26px">
-        <div class="mono" style="font-size:21px;color:var(--primary);font-weight:700">SOLUTION 01 · Git 단일 원천</div>
-        <div style="font-size:32px;font-weight:800;color:var(--strong);margin-top:6px">설계도(.tf 20개)와 PR #1~#28에 모든 변경이 남는다</div>
-        <div style="font-size:23px;color:var(--muted);margin-top:6px">PR마다 terraform-check가 문법과 유효성을 자동 검증</div>
-      </div>
-      <div style="border-bottom:1px solid var(--line);padding-bottom:26px">
-        <div class="mono" style="font-size:21px;color:var(--primary);font-weight:700">SOLUTION 02 · 3개 층 연속 프로비저닝</div>
-        <div style="font-size:32px;font-weight:800;color:var(--strong);margin-top:6px">포털 템플릿 하나로 3개 층이 똑같이 만들어진다</div>
-        <div style="font-size:23px;color:var(--muted);margin-top:6px">infra → platform → skeleton 순서 고정, plan·apply·destroy 검증 완료</div>
-      </div>
-      <div>
-        <div class="mono" style="font-size:21px;color:var(--primary);font-weight:700">SOLUTION 03 · 수동 비밀값 입력 0건</div>
-        <div style="font-size:32px;font-weight:800;color:var(--strong);margin-top:6px">OIDC로 임시 역할만 빌리고 인증서도 코드가 발급한다</div>
-        <div style="font-size:23px;color:var(--muted);margin-top:6px">tls.tf가 Cloudflare Origin CA를 발급해 SSM SecureString에 자동 저장</div>
-      </div>
-    </div>
-  </div>
-  <div class="card" style="left:108px;right:108px;top:848px;height:108px;background:var(--surface);display:flex;align-items:center;justify-content:space-between;padding:0 40px">
-    <div style="font-size:28px;font-weight:800;color:var(--strong)"><span class="badge" style="margin-right:16px">핵심 목표</span>다섯 명이 AWS 장기 키 없이도 안전하게 인프라를 배포·정리하는 셀프서비스 파이프라인 구축</div>
-    <span class="mono" style="font-size:22px;color:var(--primary);font-weight:700">origin/main @ 8096a01</span>
-  </div>
-  <div class="foot"><img src="assets/floro-icon.png" alt="">3조 · Floe 데모를 코드로 배포하다<span class="rub">평가 1 · 프로젝트 개요 (5점)</span><b>03 / 22</b></div>
-
-  <aside class="notes"><p>처음 출발점은 세 가지 문제였습니다. 첫째, 콘솔에서 손으로 서버를 만들면 누가 무엇을 바꿨는지 기록이 남지 않습니다. 둘째, 만드는 사람마다 보안 그룹이나 디스크 설정이 조금씩 달라집니다. 셋째, 다섯 명이 함께 쓰려면 AWS 장기 액세스 키나 TLS 개인 키를 수동으로 주고받아야 해서 유출 위험이 큽니다.</p><p>저희는 이를 코드와 포털로 풀었습니다. 20개의 Terraform 파일과 28번까지의 PR에 모든 이력을 남기고, 포털 템플릿 하나로 3개 층이 항상 똑같이 만들어지게 했으며, OIDC 임시 역할과 Cloudflare API 자동 발급으로 사람이 비밀값을 손으로 넣는 단계를 아예 없앴습니다.</p><p>`[40초]`</p></aside>
+<section class="slide" aria-label="3 / 15">
+<h2 class="abs" style="left:108px;top:88px;width:1704px;height:110px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><span style="font-size:72px;font-weight:700;color:#14171F">손 대신 코드로 Floe 데모를 올렸다</span></h2>
+<img class="abs" src="assets/floro-icon.png" alt="" style="left:108px;top:1016px;width:28px;height:28px;">
+<div class="abs" style="left:146px;top:1012px;width:760px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#697383;font-weight:400">3조 · Floe 데모를 코드로 배포하다</span></div></div>
+<div class="abs" style="left:1012px;top:1012px;width:800px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:right;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#697383;font-weight:400">평가 1 · 5점     3 / 15</span></div></div>
+<div class="abs" style="left:108px;top:268px;width:860px;height:44px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:36px;color:#697383;font-weight:400">손으로 만들면 기록이 남지 않는다</span></div></div>
+<div class="abs" style="left:108px;top:318px;width:860px;height:70px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:54px;color:#2B6BF3;font-weight:700">→  </span><span style="font-size:54px;color:#14171F;font-weight:700">코드(.tf 20개)에 남긴다</span></div></div>
+<div class="abs" style="left:108px;top:482px;width:860px;height:44px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:36px;color:#697383;font-weight:400">사람마다 설정이 달라진다</span></div></div>
+<div class="abs" style="left:108px;top:532px;width:860px;height:70px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:54px;color:#2B6BF3;font-weight:700">→  </span><span style="font-size:54px;color:#14171F;font-weight:700">포털 양식 하나로 똑같이 만든다</span></div></div>
+<div class="abs" style="left:108px;top:696px;width:860px;height:44px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:36px;color:#697383;font-weight:400">다섯 명이 키를 주고받아야 한다</span></div></div>
+<div class="abs" style="left:108px;top:746px;width:860px;height:70px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:54px;color:#2B6BF3;font-weight:700">→  </span><span style="font-size:54px;color:#14171F;font-weight:700">잠깐 빌리는 출입증으로</span></div></div>
+<img class="abs" src="assets/w_live_root.png" alt="floe.ivyberyl-lab.com 시연 입구 화면 (12/1)" style="left:1020px;top:268px;width:792px;">
+<div class="abs" style="left:1020px;top:850px;width:792px;height:90px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:40px;color:#697383;font-weight:400">배포한 것  </span><span style="font-size:40px;color:#14171F;font-weight:700">Floe 웹 연습판 · 파일 81개</span></div></div>
+<aside class="notes"><p>배포한 것은 Floe 웹 연습판, 파일 81개입니다. 콘솔에서 손으로 만들면 기록이 없고, 사람마다 설정이 다르고, 키를 주고받아야 합니다. 그래서 코드, 포털 양식, 임시 출입증 세 가지로 풀었습니다.</p></aside>
 </section>
 
-<!-- 4 배포 대상과 목표 (OS 2장 빅 넘버 + 창 레이아웃 이식) -->
-<section class="slide">
-  <div class="k">평가 1 · 배포 대상과 핵심 지표</div>
-  <h2>길잡이 물범 Floe 데모를 코드 20개로 올리다</h2>
-  <div class="abs" style="left:108px;top:248px;font-size:146px;font-weight:800;color:var(--primary);letter-spacing:-0.05em;line-height:1">20<span style="font-size:66px;margin-left:6px">개 .tf</span></div>
-  <div class="abs" style="left:108px;top:416px;font-size:33px;font-weight:800;color:var(--strong)">인프라 설계도 · 정의된 자원 36개<div class="muted" style="font-size:25px;font-weight:500;margin-top:6px">1층 infra(11) · 2층 platform(10) · 3층 site(6) + account(9)</div></div>
-  <div class="abs" style="left:108px;top:546px;width:670px;border-top:1px solid var(--line)"></div>
-  <div class="abs" style="left:108px;top:572px;font-size:146px;font-weight:800;color:var(--strong);letter-spacing:-0.05em;line-height:1">81<span style="font-size:66px;margin-left:6px">개 파일</span></div>
-  <div class="abs" style="left:108px;top:740px;font-size:33px;font-weight:800;color:var(--strong)">서버 · AI 키 없이 도는 정적 웹 연습판<div class="muted" style="font-size:25px;font-weight:500;margin-top:6px">시연 입구(/) · 소개 페이지(/intro/) · 내비게이터(/navigator/)</div></div>
-  <div class="abs" style="left:108px;top:862px;display:flex;gap:14px">
-    <span class="badge ok">1. 공개 HTTPS 주소 운영 중</span>
-    <span class="badge">2. 100% Terraform 코드화</span>
-    <span class="badge">3. Backstage 원클릭 배포</span>
-  </div>
-  <img class="abs" src="assets/win_cover.png" alt="Floe 소개 페이지 창" style="left:832px;top:224px;width:988px">
-  <div class="abs muted" style="left:832px;width:988px;top:920px;text-align:center;font-size:24px">본 개발 저장소(<b style="color:var(--strong)">Final-Proj</b>)에서 웹 연습판을 분리해 S3 + CloudFront 및 소개 서버 EC2에 배포</div>
-  <div class="foot"><img src="assets/floro-icon.png" alt="">3조 · Floe 데모를 코드로 배포하다<span class="rub">평가 1 · 프로젝트 개요 (5점)</span><b>04 / 22</b></div>
-
-  <aside class="notes"><p>저희가 배포한 대상은 팀에서 개발 중인 데스크톱 앱 **Floe**의 웹 연습판입니다. 길잡이 물범 '플로로'가 AI 코딩 과정을 단계별로 안내하는 서비스인데, 이번 과제에서는 시연 입구, 소개 페이지, 내비게이터 연습 데모까지 총 **81개 정적 파일**을 클라우드에 올렸습니다.</p><p>왼쪽의 큰 숫자 두 개가 저희 과제의 요약입니다. 인프라 전부를 **20개의 `.tf` 설계도, 36개의 리소스**로 정의했고, 웹 연습판 **81개 파일**은 외부 AI 키나 백엔드 서버 없이도 안전하게 동작하도록 분리했습니다.</p><p>`[35초]`</p></aside>
+<section class="slide" aria-label="4 / 15">
+<h2 class="abs" style="left:108px;top:88px;width:1704px;height:110px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><span style="font-size:72px;font-weight:700;color:#14171F">교수님 예시 구성과 한 칸씩 맞췄다</span></h2>
+<img class="abs" src="assets/floro-icon.png" alt="" style="left:108px;top:1016px;width:28px;height:28px;">
+<div class="abs" style="left:146px;top:1012px;width:760px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#697383;font-weight:400">3조 · Floe 데모를 코드로 배포하다</span></div></div>
+<div class="abs" style="left:1012px;top:1012px;width:800px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:right;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#697383;font-weight:400">평가 2 · 10점     4 / 15</span></div></div>
+<table class="abs dt" style="left:108px;top:250px;width:1704px"><colgroup><col style="width:460px"><col style="width:984px"><col style="width:260px"></colgroup><tr><th style="height:60px;font-size:30px">교수님 예시</th><th style="height:60px;font-size:30px">우리 구성</th><th style="height:60px;font-size:30px">상태</th></tr><tr><td style="height:158px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:46px;color:#14171F;font-weight:700">Route 53</span></div></td><td style="height:158px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:46px;color:#354153;font-weight:400">Cloudflare DNS — 주소 기록도 코드가 만든다</span></div></td><td style="height:158px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:46px;color:#15803D;font-weight:700">씀</span></div></td></tr><tr><td style="height:158px;background:#F7F8FB;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:46px;color:#14171F;font-weight:700">CloudFront + S3</span></div></td><td style="height:158px;background:#F7F8FB;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:46px;color:#354153;font-weight:400">그대로 — 웹 파일 81개를 나른다</span></div></td><td style="height:158px;background:#F7F8FB;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:46px;color:#15803D;font-weight:700">운영 중</span></div></td></tr><tr><td style="height:158px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:46px;color:#14171F;font-weight:700">EC2 1대 + EBS</span></div></td><td style="height:158px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:46px;color:#354153;font-weight:400">소개 서버 1대 + 디스크</span></div></td><td style="height:158px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:46px;color:#15803D;font-weight:700">운영 중</span></div></td></tr><tr><td style="height:158px;background:#F7F8FB;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:46px;color:#14171F;font-weight:700">ELB · RDS</span></div></td><td style="height:158px;background:#F7F8FB;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:46px;color:#354153;font-weight:400">뺐다 — 서버가 1대, 저장할 회원 정보가 없다</span></div></td><td style="height:158px;background:#F7F8FB;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:46px;color:#697383;font-weight:700">안 씀</span></div></td></tr></table>
+<aside class="notes"><p>교수님 예시 구성과 한 칸씩 맞춰 봤습니다. Route 53 자리는 Cloudflare가 맡고, CloudFront와 S3, EC2와 EBS는 그대로 씁니다. ELB와 RDS는 서버가 한 대이고 저장할 회원 정보가 없어서 뺐습니다.</p></aside>
 </section>
 
-<!-- 5 교수님 예시 아키텍처와 1:1 비교 -->
-<section class="slide">
-  <div class="k">평가 2 · 전체 시스템 구성도 (교수님 AWS 아키텍처 예시 1:1 대조 · Route 53 생략 가능 · EC2 1대 조건)</div>
-  <h2>교수님 AWS 예시 아키텍처와 한 칸씩 맞췄습니다</h2>
-  <div class="tbl-wrap" style="top:236px">
-    <table class="ptbl">
-      <colgroup><col style="width:20%"><col style="width:39%"><col style="width:17%"><col style="width:24%"></colgroup>
-      <thead><tr><th>교수님 예시 구성</th><th>우리 팀 실제 구성 (PR #28 최신 기준)</th><th class="c">적용 상태</th><th>설계 근거 및 이유</th></tr></thead>
-      <tbody>
-        <tr><td class="b">Route 53 (DNS)</td><td><b>Cloudflare DNS</b> (<span class="mono">cloudflare_dns_record.site</span>) + 기본 <span class="mono">cloudfront.net</span></td><td class="c"><span class="badge ok">라이브 운영 중</span></td><td>팀 도메인 보유 + 3층 Terraform이 DNS A 레코드까지 자동 생성</td></tr>
-        <tr><td class="b">CloudFront + S3</td><td><b>CloudFront(OAC)</b> + <b>S3 보관소</b> <span class="mono">site/</span> 칸 (암호화 · 버전 관리)</td><td class="c"><span class="badge ok">라이브 (11/17~)</span></td><td>정적 데모 81개 파일을 전 세계 엣지 캐시로 무중단 제공</td></tr>
-        <tr><td class="b">ELB (고가용성)</td><td><b>사용하지 않음</b> (Cloudflare 프록시 + 단일 소개 서버)</td><td class="c"><span class="badge gray">의도적 제외</span></td><td>과제 조건(<b>EC2는 1개만</b>) + 정적 사이트라 분산할 다중 서버 없음</td></tr>
-        <tr><td class="b">EC2 (가상 서버)</td><td><b>소개 페이지 EC2</b>(<span class="mono">t3.micro</span>) + <b>앱 EBS</b>(<span class="mono">gp3 8GB</span>) — <span class="mono">floe.ivyberyl-lab.com</span></td><td class="c"><span class="badge ok">LIVE 배포·철수 성공</span></td><td>상설 포털(<span class="mono">portal.ivyberyl.com</span>)에서 실제 라이브 배포 및 destroy 검증 완료</td></tr>
-        <tr><td class="b">RDS (Database)</td><td><b>사용하지 않음</b> — 인프라 상태는 <b>S3 <span class="mono">state/</span> 칸 + 잠금</b>으로 관리</td><td class="c"><span class="badge gray">의도적 제외</span></td><td>웹 데모가 가상 데이터 연습 모드라 저장할 사용자 DB가 불필요</td></tr>
-        <tr><td class="b">보안 · 운영 확장</td><td><b>GitHub OIDC · Cloudflare Origin CA(<span class="mono">tls.tf</span>) · SSM(<span class="mono">site-pull</span>) · Budgets</b></td><td class="c"><span class="badge ok">적용 · 검증 완료</span></td><td>장기 키·SSH·수동 인증서 입력을 모두 없애고 월 $40 예산 감시</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="foot"><img src="assets/floro-icon.png" alt="">3조 · Floe 데모를 코드로 배포하다<span class="rub">평가 2 · 전체 시스템 구성도 (10점)</span><b>05 / 22</b></div>
-
-  <aside class="notes"><p>교수님께서 주신 AWS 예시 아키텍처와 저희 구성을 한 칸씩 대조해 보았습니다.</p><p>교수님 예시 자료 우측 안내에 **"Route 53은 생략 가능, EC2는 1개만, 브라우저에 URL로 확인"**이라는 기준이 명시되어 있습니다.</p><p>Route 53 자리는 팀 도메인을 관리하는 **Cloudflare DNS**가 맡고, 3층 Terraform이 DNS A 레코드까지 자동으로 생성합니다. **CloudFront와 S3**는 11월 17일부터 상시 운영 중이며, **소개 페이지 EC2와 EBS(`https://floe.ivyberyl-lab.com`)** 또한 상설 Backstage 포털을 통해 실제 라이브 배포와 철수(`destroy`) 검증을 모두 마치고 현재 라이브로 운영 중입니다.</p><p>반면 **ELB와 RDS는 의도적으로 쓰지 않았습니다.** EC2가 1대라는 조건이라 분산할 다중 서버가 없고, 웹 데모가 가상 데이터 연습 모드로 돌아가므로 고객 DB가 필요 없기 때문입니다. 대신 인프라 상태는 S3 `state/` 칸에 잠금과 함께 저장하고, 예시에 없는 **GitHub OIDC, Cloudflare Origin CA 자동 발급, Systems Manager, 예산 알림**을 더했습니다.</p><p>`[50초]`</p></aside>
+<section class="slide dark" aria-label="5 / 15">
+<h2 class="abs" style="left:108px;top:88px;width:1704px;height:110px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><span style="font-size:72px;font-weight:700;color:#F4F6FA">보는 길 하나, 만드는 길 하나</span></h2>
+<img class="abs" src="assets/floro-icon.png" alt="" style="left:108px;top:1016px;width:28px;height:28px;">
+<div class="abs" style="left:146px;top:1012px;width:760px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#9AA3B2;font-weight:400">3조 · Floe 데모를 코드로 배포하다</span></div></div>
+<div class="abs" style="left:1012px;top:1012px;width:800px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:right;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#9AA3B2;font-weight:400">평가 2 · 10점     5 / 15</span></div></div>
+<div class="abs" style="left:108px;top:360px;width:170px;height:60px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:40px;color:#8DB0FF;font-weight:700">보는 길</span></div></div>
+<div class="abs" style="left:108px;top:700px;width:170px;height:60px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:40px;color:#8DB0FF;font-weight:700">만드는 길</span></div></div>
+<div class="abs" style="left:300px;top:280px;width:320px;height:260px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#171B23;border-radius:20px;padding:12px 26px;"><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:48px;color:#F4F6FA;font-weight:700">사용자</span></div><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:30px;color:#9AA3B2;font-weight:400">브라우저</span></div></div>
+<div class="abs" style="left:740px;top:280px;width:400px;height:110px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#171B23;border-radius:20px;padding:12px 26px;"><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:42px;color:#F4F6FA;font-weight:700">Cloudflare</span></div><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:30px;color:#9AA3B2;font-weight:400">주소 · HTTPS</span></div></div>
+<div class="abs" style="left:1260px;top:280px;width:552px;height:110px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#171B23;border-radius:20px;padding:12px 26px;"><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:42px;color:#F4F6FA;font-weight:700">소개 서버  EC2 + EBS</span></div><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:30px;color:#9AA3B2;font-weight:400">floe.ivyberyl-lab.com</span></div></div>
+<div class="abs" style="left:740px;top:430px;width:400px;height:110px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#171B23;border-radius:20px;padding:12px 26px;"><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:42px;color:#F4F6FA;font-weight:700">CloudFront</span></div><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:30px;color:#9AA3B2;font-weight:400">빠른 배달망</span></div></div>
+<div class="abs" style="left:1260px;top:430px;width:552px;height:110px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#171B23;border-radius:20px;padding:12px 26px;"><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:42px;color:#F4F6FA;font-weight:700">S3  site/</span></div><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:30px;color:#9AA3B2;font-weight:400">웹 파일 81개</span></div></div>
+<svg class="abs" aria-hidden="true" style="left:0;top:0" width="1920" height="1080"><defs><marker id="m1" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="16" refY="9" orient="auto"><path d="M0,0 L18,9 L0,18 z" fill="#7FD39B"/></marker></defs><line x1="620" y1="335" x2="740" y2="335" stroke="#7FD39B" stroke-width="4.5" marker-end="url(#m1)"/></svg>
+<svg class="abs" aria-hidden="true" style="left:0;top:0" width="1920" height="1080"><defs><marker id="m2" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="16" refY="9" orient="auto"><path d="M0,0 L18,9 L0,18 z" fill="#7FD39B"/></marker></defs><line x1="1140" y1="335" x2="1260" y2="335" stroke="#7FD39B" stroke-width="4.5" marker-end="url(#m2)"/></svg>
+<svg class="abs" aria-hidden="true" style="left:0;top:0" width="1920" height="1080"><defs><marker id="m3" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="16" refY="9" orient="auto"><path d="M0,0 L18,9 L0,18 z" fill="#7FD39B"/></marker></defs><line x1="620" y1="485" x2="740" y2="485" stroke="#7FD39B" stroke-width="4.5" marker-end="url(#m3)"/></svg>
+<svg class="abs" aria-hidden="true" style="left:0;top:0" width="1920" height="1080"><defs><marker id="m4" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="16" refY="9" orient="auto"><path d="M0,0 L18,9 L0,18 z" fill="#7FD39B"/></marker></defs><line x1="1140" y1="485" x2="1260" y2="485" stroke="#7FD39B" stroke-width="4.5" marker-end="url(#m4)"/></svg>
+<div class="abs" style="left:300px;top:660px;width:318px;height:140px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#171B23;border-radius:20px;padding:12px 26px;"><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:42px;color:#F4F6FA;font-weight:700">팀원</span></div><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:30px;color:#9AA3B2;font-weight:400">GitHub로 로그인</span></div></div>
+<div class="abs" style="left:698px;top:660px;width:318px;height:140px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#171B23;border-radius:20px;padding:12px 26px;"><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:42px;color:#F4F6FA;font-weight:700">포털</span></div><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:30px;color:#9AA3B2;font-weight:400">Backstage · 양식</span></div></div>
+<div class="abs" style="left:1096px;top:660px;width:318px;height:140px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#171B23;border-radius:20px;padding:12px 26px;"><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:42px;color:#F4F6FA;font-weight:700">러너</span></div><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:30px;color:#9AA3B2;font-weight:400">임시 출입증</span></div></div>
+<div class="abs" style="left:1494px;top:660px;width:318px;height:140px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#171B23;border-radius:20px;padding:12px 26px;"><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:42px;color:#F4F6FA;font-weight:700">Terraform</span></div><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:30px;color:#9AA3B2;font-weight:400">세 층을 만든다</span></div></div>
+<svg class="abs" aria-hidden="true" style="left:0;top:0" width="1920" height="1080"><defs><marker id="m5" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="16" refY="9" orient="auto"><path d="M0,0 L18,9 L0,18 z" fill="#8DB0FF"/></marker></defs><line x1="618" y1="730" x2="698" y2="730" stroke="#8DB0FF" stroke-width="4.5" marker-end="url(#m5)"/></svg>
+<svg class="abs" aria-hidden="true" style="left:0;top:0" width="1920" height="1080"><defs><marker id="m6" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="16" refY="9" orient="auto"><path d="M0,0 L18,9 L0,18 z" fill="#8DB0FF"/></marker></defs><line x1="1016" y1="730" x2="1096" y2="730" stroke="#8DB0FF" stroke-width="4.5" marker-end="url(#m6)"/></svg>
+<svg class="abs" aria-hidden="true" style="left:0;top:0" width="1920" height="1080"><defs><marker id="m7" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="16" refY="9" orient="auto"><path d="M0,0 L18,9 L0,18 z" fill="#8DB0FF"/></marker></defs><line x1="1414" y1="730" x2="1494" y2="730" stroke="#8DB0FF" stroke-width="4.5" marker-end="url(#m7)"/></svg>
+<svg class="abs" aria-hidden="true" style="left:0;top:0" width="1920" height="1080"><defs><marker id="m8" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="16" refY="9" orient="auto"><path d="M0,0 L18,9 L0,18 z" fill="#8DB0FF"/></marker></defs><line x1="1653" y1="660" x2="1653" y2="548" stroke="#8DB0FF" stroke-width="4.5" stroke-dasharray="10 8" marker-end="url(#m8)"/></svg>
+<div class="abs" style="left:300px;top:860px;width:1512px;height:60px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:40px;color:#9AA3B2;font-weight:400">보는 길은 늘 켜져 있고, 만드는 길은 누를 때만 돈다</span></div></div>
+<aside class="notes"><p>전체 구성은 두 길입니다. 위는 사용자가 보는 길로, 브라우저가 Cloudflare를 거쳐 소개 서버로, 또는 CloudFront를 거쳐 S3로 갑니다. 아래는 팀원이 만드는 길로, 포털에서 누르면 GitHub 러너가 Terraform 세 층을 차례로 만듭니다.</p></aside>
 </section>
 
-<!-- 6 전체 시스템 구성도 (Dark + 3x Diagram) -->
-<section class="slide dark" style="background-image:url(assets/bg_dark2.png)">
-  <div class="k">평가 2 · 전체 시스템 구성도 (PR #28 최신 실측 구조)</div>
-  <h2>보는 길은 CloudFront로, 만드는 길은 상설 포털에서 3층으로</h2>
-  <img class="abs" src="assets/arch_v3.png" alt="전체 시스템 아키텍처 다이어그램" style="left:108px;top:248px;width:1704px">
-  <div class="foot"><img src="assets/floro-icon.png" alt="">3조 · Floe 데모를 코드로 배포하다<span class="rub">평가 2 · 전체 시스템 구성도 (10점)</span><b>06 / 22</b></div>
-
-  <aside class="notes"><p>전체 시스템 구성도입니다. 오늘 병합된 PR 28번의 최신 실제 구조를 그대로 그렸습니다. 크게 두 갈래 길이 있습니다.</p><p>위쪽 초록색 화살표는 **사용자가 보는 길**입니다. 외부 브라우저가 **`https://floe.ivyberyl-lab.com`**(Cloudflare → 3층 소개 서버 EC2+EBS) 또는 **`https://d2ai5qb4183u6q.cloudfront.net`**(1층 CloudFront → S3 `site/`)으로 들어오면 디자인된 플로로 데모 81개 파일을 즉시 받아 갑니다. 두 주소 모두 현재 라이브 운영 중입니다.</p><p>가운데와 아래쪽 화살표는 **팀원이 인프라를 만드는 길**입니다. 이전 계획에서는 Floe 전용 EC2에 Backstage를 또 띄우려 했으나, 최신 구조에서는 이미 온프레미스에서 상설 운영 중인 **`portal.ivyberyl.com` 하나만** 사용합니다. 또한 레거시 계정을 삭제하고 **GitHub ID 연동 로그인**으로 전환을 완료해서, 팀원이 GitHub으로 로그인해 템플릿(`floe-site` / `floe-sandbox`)을 실행하면 `sandbox.yml` GitHub 러너가 OIDC 역할을 빌려 **1층 `infra/`, 2층 `infra/platform/`, 3층 `skeleton/`** 순서로 3개 층을 연속 배포하고 S3 `site/`와 SSM `site-pull`로 사이트 파일까지 자동 동기화합니다.</p><p>`[55초]`</p></aside>
+<section class="slide" aria-label="6 / 15">
+<h2 class="abs" style="left:108px;top:88px;width:1704px;height:110px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><span style="font-size:72px;font-weight:700;color:#14171F">쓴 기술 넷, 우리 말로</span></h2>
+<img class="abs" src="assets/floro-icon.png" alt="" style="left:108px;top:1016px;width:28px;height:28px;">
+<div class="abs" style="left:146px;top:1012px;width:760px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#697383;font-weight:400">3조 · Floe 데모를 코드로 배포하다</span></div></div>
+<div class="abs" style="left:1012px;top:1012px;width:800px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:right;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#697383;font-weight:400">평가 2 · 10점     6 / 15</span></div></div>
+<table class="abs dt" style="left:108px;top:236px;width:1704px"><colgroup><col style="width:380px"><col style="width:660px"><col style="width:664px"></colgroup><tr><th style="height:60px;font-size:30px">기술</th><th style="height:60px;font-size:30px">무엇을 하려고</th><th style="height:60px;font-size:30px">우리가 직접 해 본 것</th></tr><tr><td style="height:166px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:44px;color:#14171F;font-weight:700">Terraform</span></div></td><td style="height:166px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:40px;color:#354153;font-weight:400">서버를 글(코드)로 적어 두고 그대로 만든다</span></div></td><td style="height:166px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:40px;color:#14171F;font-weight:400">.tf 20개로 자원 36개를 만들고 지웠다</span></div></td></tr><tr><td style="height:166px;background:#F7F8FB;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:44px;color:#14171F;font-weight:700">AWS</span></div><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:32px;color:#697383;font-weight:400">S3 · CloudFront · EC2</span></div></td><td style="height:166px;background:#F7F8FB;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:40px;color:#354153;font-weight:400">파일 보관 · 빠른 배달 · 서버 한 대</span></div></td><td style="height:166px;background:#F7F8FB;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:40px;color:#14171F;font-weight:400">웹 파일 81개를 두 주소로 띄웠다</span></div></td></tr><tr><td style="height:166px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:44px;color:#14171F;font-weight:700">GitHub Actions</span></div></td><td style="height:166px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:40px;color:#354153;font-weight:400">코드를 올리면 저절로 검사하고 실행한다</span></div></td><td style="height:166px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:40px;color:#14171F;font-weight:400">PR마다 Terraform 검사 6번 통과</span></div></td></tr><tr><td style="height:166px;background:#F7F8FB;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:44px;color:#14171F;font-weight:700">Backstage 포털</span></div></td><td style="height:166px;background:#F7F8FB;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:40px;color:#354153;font-weight:400">배포를 버튼 하나로 맡긴다</span></div></td><td style="height:166px;background:#F7F8FB;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:40px;color:#14171F;font-weight:400">GitHub 로그인 → 양식 → plan · apply · destroy</span></div></td></tr></table>
+<aside class="notes"><p>쓴 기술은 네 가지입니다. Terraform은 서버를 글로 적어 두는 도구, GitHub Actions는 코드를 올리면 저절로 도는 일꾼, Backstage는 그 일을 버튼으로 맡기는 화면입니다. 오른쪽 칸이 저희가 직접 해 본 것입니다.</p></aside>
 </section>
 
-<!-- 7 서비스 흐름도 -->
-<section class="slide">
-  <div class="k">평가 2 · 서비스 흐름도 (인프라 3층 프로비저닝 &amp; 정적 사이트 배포)</div>
-  <h2>포털 주문은 6단계 자동 실행, 사이트 수정은 즉시 반영</h2>
-  <img class="abs" src="assets/flow_v3.png" alt="서비스 흐름도 다이어그램" style="left:108px;top:256px;width:1704px">
-  <div class="foot"><img src="assets/floro-icon.png" alt="">3조 · Floe 데모를 코드로 배포하다<span class="rub">평가 2 · 서비스 흐름도 (10점)</span><b>07 / 22</b></div>
-
-  <aside class="notes"><p>서비스 흐름을 두 개의 트랙으로 나누어 보겠습니다.</p><p>위쪽 **트랙 A**는 셀프서비스 인프라 배포입니다. ① `portal.ivyberyl.com`에 GitHub ID로 로그인해 `floe-site` 또는 `floe-sandbox` 템플릿으로 `plan · apply · destroy` 중 하나를 고르면, ② `sandbox.yml` 러너가 OIDC로 깨어나, ③ 1·2층에서 S3·CloudFront와 Cloudflare Origin CA 인증서를 준비해 SSM에 저장하고, ④ 3층에서 소개 서버 EC2, 앱 EBS, 고정 IP, Cloudflare DNS 레코드를 만듭니다. 이어서 ⑤ S3 `site/` 동기화와 SSM `site-pull`을 실행하고, ⑥ CloudFront 캐시를 비운 뒤 포털에 라이브 사이트 링크(`https://floe.ivyberyl-lab.com`)와 `run_number`를 돌려줍니다.</p><p>아래쪽 **트랙 B**는 웹 화면만 빠르게 고칠 때 쓰는 길로, `main`에 반영된 뒤 `scripts/deploy.sh`를 실행하면 S3 `site/` 칸만 동기화하고 캐시를 비운 뒤 `deploy-log.md`에 한 줄을 남깁니다.</p><p>`[45초]`</p></aside>
+<section class="slide" aria-label="7 / 15">
+<h2 class="abs" style="left:108px;top:88px;width:1704px;height:110px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><span style="font-size:72px;font-weight:700;color:#14171F">코드를 세 층으로 나눠 아래부터 쌓는다</span></h2>
+<img class="abs" src="assets/floro-icon.png" alt="" style="left:108px;top:1016px;width:28px;height:28px;">
+<div class="abs" style="left:146px;top:1012px;width:760px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#697383;font-weight:400">3조 · Floe 데모를 코드로 배포하다</span></div></div>
+<div class="abs" style="left:1012px;top:1012px;width:800px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:right;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#697383;font-weight:400">평가 3 · 20점     7 / 15</span></div></div>
+<div class="abs" style="left:108px;top:250px;width:1160px;height:186px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;background:#FFFFFF;border-radius:20px;padding:22px 28px;"></div>
+<div class="abs" style="left:144px;top:250px;width:140px;height:186px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:64px;color:#2B6BF3;font-weight:700">3층</span></div></div>
+<div class="abs" style="left:300px;top:288px;width:760px;height:110px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:50px;color:#14171F;font-weight:700">소개 서버 · 디스크 · 주소</span></div><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:32px;color:#697383;font-weight:400">templates/floe-site/skeleton/</span></div></div>
+<div class="abs" style="left:1060px;top:250px;width:180px;height:186px;display:flex;flex-direction:column;justify-content:center;text-align:right;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:32px;color:#697383;font-weight:400">자원 </span><span style="font-size:60px;color:#14171F;font-weight:700">6</span></div></div>
+<div class="abs" style="left:108px;top:456px;width:1160px;height:186px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;background:#FFFFFF;border-radius:20px;padding:22px 28px;"></div>
+<div class="abs" style="left:144px;top:456px;width:140px;height:186px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:64px;color:#2B6BF3;font-weight:700">2층</span></div></div>
+<div class="abs" style="left:300px;top:494px;width:760px;height:110px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:50px;color:#14171F;font-weight:700">서버 권한 · 인증서 · 명령서</span></div><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:32px;color:#697383;font-weight:400">infra/platform/</span></div></div>
+<div class="abs" style="left:1060px;top:456px;width:180px;height:186px;display:flex;flex-direction:column;justify-content:center;text-align:right;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:32px;color:#697383;font-weight:400">자원 </span><span style="font-size:60px;color:#14171F;font-weight:700">10</span></div></div>
+<div class="abs" style="left:108px;top:662px;width:1160px;height:186px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;background:#FFFFFF;border-radius:20px;padding:22px 28px;"></div>
+<div class="abs" style="left:144px;top:662px;width:140px;height:186px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:64px;color:#2B6BF3;font-weight:700">1층</span></div></div>
+<div class="abs" style="left:300px;top:700px;width:760px;height:110px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:50px;color:#14171F;font-weight:700">파일 보관소 · 배달망</span></div><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:32px;color:#697383;font-weight:400">infra/</span></div></div>
+<div class="abs" style="left:1060px;top:662px;width:180px;height:186px;display:flex;flex-direction:column;justify-content:center;text-align:right;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:32px;color:#697383;font-weight:400">자원 </span><span style="font-size:60px;color:#14171F;font-weight:700">11</span></div></div>
+<div class="abs" style="left:1316px;top:250px;width:496px;height:360px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#F7F8FB;border-radius:20px;padding:22px 36px;"><div style="line-height:1.45;white-space:pre-wrap"><span style="font-size:48px;color:#14171F;font-weight:700">계정 · 예산</span></div><div style="line-height:1.45;white-space:pre-wrap"><span style="font-size:32px;color:#697383;font-weight:400">infra/account/ · 자원 9</span></div><div style="line-height:1.45;white-space:pre-wrap"><span style="font-size:36px;color:#354153;font-weight:400">팀원 계정 · 월 40달러 알림,</span></div><div style="line-height:1.45;white-space:pre-wrap"><span style="font-size:36px;color:#354153;font-weight:400">계정 주인이 한 번만 만든다</span></div></div>
+<div class="abs" style="left:1316px;top:650px;width:496px;height:200px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:68px;color:#14171F;font-weight:700">.tf 20개</span></div><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:68px;color:#14171F;font-weight:700">자원 36개</span></div></div>
+<div class="abs" style="left:108px;top:890px;width:1160px;height:60px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:38px;color:#697383;font-weight:400">아래 층이 있어야 위 층을 만들 수 있어, 늘 1 → 2 → 3 차례로 만든다</span></div></div>
+<aside class="notes"><p>Terraform 코드는 세 층으로 나눴습니다. 1층은 파일 보관소와 배달망, 2층은 서버 권한과 인증서, 3층은 소개 서버와 주소입니다. 아래 층이 있어야 위 층을 만들 수 있어서 늘 이 차례로 만듭니다.</p></aside>
 </section>
 
-<!-- 8 활용 기술 SPEC -->
-<section class="slide">
-  <div class="k">평가 2 · 활용 기술 SPEC</div>
-  <h2>검증된 오픈소스와 AWS 매니지드 서비스 조합</h2>
-  <div class="tbl-wrap" style="top:232px">
-    <table class="ptbl">
-      <colgroup><col style="width:18%"><col style="width:48%"><col style="width:34%"></colgroup>
-      <thead><tr><th>구분</th><th>핵심 기술 및 버전</th><th>우리 프로젝트에서의 역할</th></tr></thead>
-      <tbody>
-        <tr><td class="b">IaC · 프로바이더</td><td class="mono" style="font-size:22px;color:var(--pstrong);font-weight:700">Terraform 1.11.4 · AWS ~&gt; 5.0 · Cloudflare ~&gt; 4.0 · TLS ~&gt; 4.0</td><td>.tf 파일 20개 · 리소스 36개 · S3 상태 잠금(<span class="mono">use_lockfile=true</span>)</td></tr>
-        <tr><td class="b">셀프서비스 포털</td><td><b>Backstage</b> (<span class="mono">portal.ivyberyl.com</span>) · <b>GitHub ID 연동 로그인 전환 완료</b></td><td>레거시 계정 삭제 후 GitHub 로그인 즉시 포털 접근 · <span class="mono">floe-site</span> / <span class="mono">floe-sandbox</span> 배포</td></tr>
-        <tr><td class="b">CI/CD · 실행기</td><td><b>GitHub Actions</b> (<span class="mono">terraform-check.yml</span> · <span class="mono">infra-provisioning/sandbox.yml</span>)</td><td>PR 자동 문법/유효성 검사(6/6 통과) · OIDC 3층 연속 배포 실행기</td></tr>
-        <tr><td class="b">AWS 인프라</td><td><b>S3 · CloudFront(OAC) · EC2(AL2023) · EBS(gp3) · SSM · IAM · Budgets</b></td><td>서울 리전(<span class="mono">ap-northeast-2</span>) · 정적 호스팅 및 소개 서버 구동</td></tr>
-        <tr><td class="b">DNS · 인증서</td><td><b>Cloudflare DNS</b> · <b>Cloudflare Origin CA</b> (ECDSA P-256)</td><td><span class="mono">tls.tf</span> 자동 발급 → SSM <span class="mono">SecureString</span> 저장 · DNS 레코드 코드 생성</td></tr>
-        <tr><td class="b">웹 · 로컬 도구</td><td><b>Vanilla HTML · CSS · JS</b> (프레임워크 없음) · <b>Node.js</b> (<span class="mono">serve.mjs</span>)</td><td><span class="mono">site/</span> 81개 파일 · 외부 서버/AI 의존 없는 안전한 연습 데모</td></tr>
-        <tr><td class="b">협업 · AI 에이전트</td><td><b>Jira (KAN)</b> · <b>GitHub Issues/PR</b> · <b>Claude Code</b> (안전 훅 적용)</td><td>일감 25개 추적 · PR 8개 병합 · <span class="mono">claude-drafted</span> 및 커밋 공동 작성 기록</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="foot"><img src="assets/floro-icon.png" alt="">3조 · Floe 데모를 코드로 배포하다<span class="rub">평가 2 · 기술 SPEC (10점)</span><b>08 / 22</b></div>
-
-  <aside class="notes"><p>활용한 기술 스펙입니다. IaC는 **Terraform 1.11.4**와 AWS, Cloudflare, TLS 프로바이더를 함께 써서 AWS 자원과 DNS, 인증서까지 한 파이프라인으로 묶었습니다.</p><p>셀프서비스 포털은 온프레미스 상설 **Backstage(`portal.ivyberyl.com`)**이며, 레거시 계정을 정리하고 **GitHub ID 연동 로그인**으로 전환해 접근성을 높였습니다. CI/CD는 PR마다 문법을 검사하는 `terraform-check.yml`과 실제 3층 배포를 수행하는 `sandbox.yml`입니다. 웹은 프레임워크 없이 순수 HTML, CSS, JS 81개 파일로 구성해 의존성 취약점을 원천 차단했습니다.</p><p>`[35초]`</p></aside>
+<section class="slide" aria-label="8 / 15">
+<h2 class="abs" style="left:108px;top:88px;width:1704px;height:110px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><span style="font-size:72px;font-weight:700;color:#14171F">키는 사람이 아니라 파이프라인이 다룬다</span></h2>
+<img class="abs" src="assets/floro-icon.png" alt="" style="left:108px;top:1016px;width:28px;height:28px;">
+<div class="abs" style="left:146px;top:1012px;width:760px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#697383;font-weight:400">3조 · Floe 데모를 코드로 배포하다</span></div></div>
+<div class="abs" style="left:1012px;top:1012px;width:800px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:right;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#697383;font-weight:400">평가 3 · 20점     8 / 15</span></div></div>
+<div class="abs" style="left:108px;top:236px;width:700px;height:44px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:34px;color:#697383;font-weight:700">흔한 방식</span></div></div>
+<div class="abs" style="left:916px;top:236px;width:896px;height:44px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:34px;color:#2B6BF3;font-weight:700">우리</span></div></div>
+<div class="abs" style="left:108px;top:296px;width:700px;height:176px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#F7F8FB;border-radius:20px;padding:22px 32px;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:42px;color:#697383;font-weight:400">오래 쓰는 AWS 키를 나눠 준다</span></div></div>
+<svg class="abs" aria-hidden="true" style="left:0;top:0" width="1920" height="1080"><defs><marker id="m9" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="16" refY="9" orient="auto"><path d="M0,0 L18,9 L0,18 z" fill="#2B6BF3"/></marker></defs><line x1="828" y1="384" x2="896" y2="384" stroke="#2B6BF3" stroke-width="6" marker-end="url(#m9)"/></svg>
+<div class="abs" style="left:916px;top:296px;width:896px;height:176px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#FFFFFF;border-radius:20px;padding:12px 26px;"><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:50px;color:#14171F;font-weight:700">GitHub가 잠깐 빌리는 출입증</span></div><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:34px;color:#697383;font-weight:400">OIDC — 일이 끝나면 사라진다</span></div></div>
+<div class="abs" style="left:108px;top:506px;width:700px;height:176px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#F7F8FB;border-radius:20px;padding:22px 32px;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:42px;color:#697383;font-weight:400">인증서 파일을 손으로 복사한다</span></div></div>
+<svg class="abs" aria-hidden="true" style="left:0;top:0" width="1920" height="1080"><defs><marker id="m10" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="16" refY="9" orient="auto"><path d="M0,0 L18,9 L0,18 z" fill="#2B6BF3"/></marker></defs><line x1="828" y1="594" x2="896" y2="594" stroke="#2B6BF3" stroke-width="6" marker-end="url(#m10)"/></svg>
+<div class="abs" style="left:916px;top:506px;width:896px;height:176px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#FFFFFF;border-radius:20px;padding:12px 26px;"><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:50px;color:#14171F;font-weight:700">코드가 발급해 금고에 바로 넣는다</span></div><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:34px;color:#697383;font-weight:400">tls.tf → SSM에 암호로 저장</span></div></div>
+<div class="abs" style="left:108px;top:716px;width:700px;height:176px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#F7F8FB;border-radius:20px;padding:22px 32px;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:42px;color:#697383;font-weight:400">서버 접속 문(22번)을 열어 둔다</span></div></div>
+<svg class="abs" aria-hidden="true" style="left:0;top:0" width="1920" height="1080"><defs><marker id="m11" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="16" refY="9" orient="auto"><path d="M0,0 L18,9 L0,18 z" fill="#2B6BF3"/></marker></defs><line x1="828" y1="804" x2="896" y2="804" stroke="#2B6BF3" stroke-width="6" marker-end="url(#m11)"/></svg>
+<div class="abs" style="left:916px;top:716px;width:896px;height:176px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#FFFFFF;border-radius:20px;padding:12px 26px;"><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:50px;color:#14171F;font-weight:700">접속 문은 닫고 443번만 연다</span></div><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:34px;color:#697383;font-weight:400">Cloudflare에서 오는 요청만 받는다</span></div></div>
+<aside class="notes"><p>보안은 키를 사람이 만지지 않게 하는 데 맞췄습니다. 오래 쓰는 AWS 키 대신 GitHub가 잠깐 빌리는 출입증을 쓰고, 인증서는 코드가 발급해 금고에 바로 넣습니다. 서버 접속 문은 닫고, Cloudflare에서 오는 443번만 엽니다.</p></aside>
 </section>
 
-<!-- 9 개발 언어 · DBMS 대신 S3 상태 지도 -->
-<section class="slide">
-  <div class="k">평가 3 · 개발 S/W 및 DBMS (S3 3칸 상태 아키텍처)</div>
-  <h2>사용자 DB는 비우고, 인프라 상태는 S3 세 칸에 격리했다</h2>
-  <div class="card" style="left:108px;top:254px;width:760px;height:688px">
-    <div class="num">LANGUAGES · 5종</div>
-    <div class="h3">역할별로 나눈 5가지 언어</div>
-    <div style="margin-top:24px;display:flex;flex-direction:column;gap:20px">
-      <div style="display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:16px">
-        <span class="mono" style="font-size:28px;font-weight:800;color:var(--primary)">HCL</span>
-        <span style="font-size:24px;color:var(--text)">Terraform 설계도 <b>20개 .tf 파일</b> (자원 36개)</span>
-      </div>
-      <div style="display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:16px">
-        <span class="mono" style="font-size:28px;font-weight:800;color:var(--primary)">YAML</span>
-        <span style="font-size:24px;color:var(--text)">Backstage 템플릿(<span class="mono">template.yaml</span>) · CI 워크플로</span>
-      </div>
-      <div style="display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:16px">
-        <span class="mono" style="font-size:28px;font-weight:800;color:var(--primary)">Bash</span>
-        <span style="font-size:24px;color:var(--text)">EC2 부트스트랩(<span class="mono">site-user-data.sh</span>) · <span class="mono">deploy.sh</span></span>
-      </div>
-      <div style="display:flex;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:16px">
-        <span class="mono" style="font-size:28px;font-weight:800;color:var(--primary)">HTML/CSS/JS</span>
-        <span style="font-size:24px;color:var(--text)">정적 데모 사이트 <b>81개 파일</b> (빌드 없이 즉시 실행)</span>
-      </div>
-      <div style="display:flex;align-items:baseline;justify-content:space-between">
-        <span class="mono" style="font-size:28px;font-weight:800;color:var(--primary)">Node.js</span>
-        <span style="font-size:24px;color:var(--text)"><span class="mono">scripts/serve.mjs</span> 로컬 미리보기 서버 (<span class="mono">:5180</span>)</span>
-      </div>
-    </div>
-  </div>
-  <div class="term" style="left:912px;top:254px;width:900px;height:446px">
-    <div class="bar"><i></i><i></i><i></i><span>S3 Storage Schema (ERD 대체 · prefix 격리 구조)</span></div>
-    <div style="padding:26px 36px;display:flex;flex-direction:column;gap:22px">
-      <div style="display:grid;grid-template-columns:180px 230px 1fr;align-items:center;border-bottom:1px solid #232A36;padding-bottom:18px">
-        <span class="mono" style="font-size:26px;font-weight:800;color:#7FD39B">site/</span>
-        <span style="font-size:22px;color:#9AA3B2">쓰기: runner · deploy.sh</span>
-        <span style="font-size:22px;color:#F4F6FA">읽기: <b>CloudFront(OAC)</b> · 소개 서버(<span class="mono">site-pull</span>)</span>
-      </div>
-      <div style="display:grid;grid-template-columns:180px 230px 1fr;align-items:center;border-bottom:1px solid #232A36;padding-bottom:18px">
-        <span class="mono" style="font-size:26px;font-weight:800;color:#8DB0FF">bundles/</span>
-        <span style="font-size:22px;color:#9AA3B2">쓰기: 프로비저닝 러너</span>
-        <span style="font-size:22px;color:#F4F6FA">읽기: 배포 아티팩트 보관 (외부 공개 차단)</span>
-      </div>
-      <div style="display:grid;grid-template-columns:180px 230px 1fr;align-items:center">
-        <span class="mono" style="font-size:26px;font-weight:800;color:#FFBE80">state/</span>
-        <span style="font-size:22px;color:#9AA3B2">쓰기: Terraform 실행기</span>
-        <span style="font-size:22px;color:#F4F6FA">읽기: 다음 Terraform 실행 (<span class="mono">use_lockfile=true</span> 잠금)</span>
-      </div>
-    </div>
-  </div>
-  <div class="card" style="left:912px;top:730px;width:900px;height:212px;background:var(--warnW);border-color:var(--warnL)">
-    <div class="mono" style="font-size:21px;font-weight:700;color:var(--warnS)">WHY NO RDS? · DBMS를 쓰지 않은 정직한 이유</div>
-    <div style="font-size:28px;font-weight:800;color:var(--strong);margin-top:8px">웹 데모는 시나리오가 내장된 연습 모드라 저장할 고객 DB가 없다</div>
-    <div style="font-size:22px;color:var(--text);margin-top:6px">불필요한 RDS 비용과 관리 포인트를 없애고, 꼭 기억해야 할 <b>인프라 상태(tfstate)</b>와 <b>TLS 인증서(SSM)</b>만 암호화·버전 관리로 보존</div>
-  </div>
-  <div class="foot"><img src="assets/floro-icon.png" alt="">3조 · Floe 데모를 코드로 배포하다<span class="rub">평가 3 · 개발 S/W · DBMS (20점)</span><b>09 / 22</b></div>
-
-  <aside class="notes"><p>사용한 언어는 HCL, YAML, Bash, HTML/CSS/JS, Node.js 다섯 가지입니다.</p><p>오른쪽 위 터미널은 ** 왜 RDS를 쓰지 않고 S3 세 칸으로 상태를 관리했는가**를 보여 주는 스키마 지도입니다. 저희 데모는 회원가입이나 글쓰기가 없는 연습 모드라 RDBMS가 필요하지 않습니다. 대신 인프라 파이프라인이 기억해야 할 상태는 S3 버킷 하나를 세 칸으로 격리해 담았습니다. `site/`는 정적 웹 파일, `bundles/`는 설계도 보관본, `state/`는 Terraform 상태 파일이며, CloudFront OAC는 오직 `site/` 칸만 읽을 수 있어 상태 파일이 외부에 노출될 일이 없습니다.</p><p>`[45초]`</p></aside>
+<section class="slide" aria-label="9 / 15">
+<h2 class="abs" style="left:108px;top:88px;width:1704px;height:110px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><span style="font-size:72px;font-weight:700;color:#14171F">DB 대신 S3 세 칸, AI는 함께 쓰기까지</span></h2>
+<img class="abs" src="assets/floro-icon.png" alt="" style="left:108px;top:1016px;width:28px;height:28px;">
+<div class="abs" style="left:146px;top:1012px;width:760px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#697383;font-weight:400">3조 · Floe 데모를 코드로 배포하다</span></div></div>
+<div class="abs" style="left:1012px;top:1012px;width:800px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:right;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#697383;font-weight:400">평가 3 · 20점     9 / 15</span></div></div>
+<div class="abs" style="left:108px;top:260px;width:150px;height:60px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:48px;color:#2B6BF3;font-weight:700">언어</span></div></div>
+<div class="abs" style="left:260px;top:260px;width:800px;height:150px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.35;white-space:pre-wrap"><span style="font-size:44px;color:#14171F;font-weight:700">HCL · YAML · Bash · HTML/CSS/JS</span></div><div style="line-height:1.35;white-space:pre-wrap"><span style="font-size:34px;color:#697383;font-weight:400">Terraform · 워크플로 · 스크립트 · 웹</span></div></div>
+<div class="abs" style="left:108px;top:480px;width:150px;height:60px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:48px;color:#2B6BF3;font-weight:700">DB</span></div></div>
+<div class="abs" style="left:260px;top:480px;width:800px;height:150px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.35;white-space:pre-wrap"><span style="font-size:44px;color:#14171F;font-weight:700">RDS는 쓰지 않았다</span></div><div style="line-height:1.35;white-space:pre-wrap"><span style="font-size:34px;color:#697383;font-weight:400">저장할 회원 정보가 없는 연습판이라</span></div></div>
+<div class="abs" style="left:108px;top:700px;width:150px;height:60px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:48px;color:#2B6BF3;font-weight:700">AI</span></div></div>
+<div class="abs" style="left:260px;top:700px;width:800px;height:150px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.35;white-space:pre-wrap"><span style="font-size:44px;color:#14171F;font-weight:700">Claude Code와 함께 썼다</span></div><div style="line-height:1.35;white-space:pre-wrap"><span style="font-size:34px;color:#697383;font-weight:400">main 커밋 37개 중 28개 · 병합과 배포는 사람이</span></div></div>
+<div class="abs" style="left:1080px;top:250px;width:732px;height:640px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;background:#FFFFFF;border-radius:24px;padding:22px 28px;"></div>
+<div class="abs" style="left:1120px;top:280px;width:652px;height:60px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:48px;color:#14171F;font-weight:700">S3 한 통을 세 칸으로</span></div></div>
+<div class="abs" style="left:1120px;top:370px;width:652px;height:128px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#EBF2FF;border-radius:16px;padding:22px 28px;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:48px;color:#1D4FC0;font-weight:700">site/</span><span style="font-size:36px;color:#354153;font-weight:400">    웹 파일 81개</span></div></div>
+<div class="abs" style="left:1120px;top:520px;width:652px;height:128px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#F7F8FB;border-radius:16px;padding:22px 28px;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:48px;color:#14171F;font-weight:700">bundles/</span><span style="font-size:36px;color:#354153;font-weight:400">    설계도 보관본</span></div></div>
+<div class="abs" style="left:1120px;top:670px;width:652px;height:128px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#F7F8FB;border-radius:16px;padding:22px 28px;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:48px;color:#14171F;font-weight:700">state/</span><span style="font-size:36px;color:#354153;font-weight:400">    Terraform 상태</span></div></div>
+<div class="abs" style="left:1120px;top:830px;width:652px;height:44px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:34px;color:#697383;font-weight:400">밖에서는 CloudFront가 site/만 읽는다</span></div></div>
+<aside class="notes"><p>언어는 HCL, YAML, Bash, 그리고 웹의 HTML, CSS, JS입니다. 회원 정보를 저장하지 않아 RDS 대신 S3 한 통을 세 칸으로 나눠 웹 파일, 보관본, Terraform 상태를 따로 둡니다. AI는 코드를 함께 쓰는 데까지만 쓰고, 병합과 배포는 사람이 합니다.</p></aside>
 </section>
 
-<!-- 10 AI 활용 및 사람과의 경계 -->
-<section class="slide">
-  <div class="k">평가 3 · AI 활용 (Claude Code 에이전트와 안전 훅)</div>
-  <h2>AI는 설계도와 검사를 돕고, 배포 승인은 사람이 한다</h2>
-  <img class="abs" src="assets/floro-work.png" alt="노트북으로 코딩하는 플로로" style="right:108px;top:52px;width:196px">
-  <div class="c3" style="top:264px;height:668px">
-    <div>
-      <div class="num">01 · CO-AUTHOR</div>
-      <div class="h3">초안 작성과 투명한 기록</div>
-      <div style="margin-top:26px;border-top:1px solid var(--line);padding-top:24px;display:flex;flex-direction:column;gap:22px">
-        <div><b style="font-size:28px;color:var(--strong)">커밋 37개 중 28개 공동 작성</b><p class="muted" style="font-size:23px;margin-top:6px"><span class="mono">Co-Authored-By: Claude</span>와 파일 상단 <span class="mono">claude-drafted</span> 주석으로 AI 기여분을 숨기지 않고 명시</p></div>
-        <div><b style="font-size:28px;color:var(--strong)">작성 범위</b><p class="muted" style="font-size:23px;margin-top:6px">Terraform 모듈 초안 · 운영 문서(<span class="mono">actual-structure.md</span> 등) · 발표 덱 자동화</p></div>
-      </div>
-    </div>
-    <div>
-      <div class="num">02 · SAFETY HOOKS</div>
-      <div class="h3">사고를 막는 기술적 안전장치</div>
-      <div style="margin-top:26px;border-top:1px solid var(--line);padding-top:24px;display:flex;flex-direction:column;gap:22px">
-        <div><b style="font-size:28px;color:var(--strong)">.claude/ 안전 훅 적용</b><p class="muted" style="font-size:23px;margin-top:6px">AI가 <span class="mono">main</span>에 직접 푸시하거나 <span class="mono">--force</span> 푸시, 비밀값(<span class="mono">.env</span> · <span class="mono">*.tfstate</span>)을 커밋하는 명령을 자동 차단</p></div>
-        <div><b style="font-size:28px;color:var(--strong)">웹 데모 안에는 AI API 없음</b><p class="muted" style="font-size:23px;margin-top:6px">정적 페이지에 API 키가 노출되지 않도록 연습 모드로 분리(<span class="mono">RULES.md</span> 4절)</p></div>
-      </div>
-    </div>
-    <div style="background:var(--pweak);border-color:#BFD4FF">
-      <div class="num" style="color:var(--pstrong)">03 · HUMAN GATE</div>
-      <div class="h3" style="color:var(--pstrong)">사람과 AI의 명확한 역할 경계</div>
-      <div style="margin-top:26px;border-top:1px solid #BFD4FF;padding-top:24px;display:flex;flex-direction:column;gap:22px">
-        <div><b style="font-size:28px;color:var(--strong)">AI가 하는 일</b><p style="font-size:23px;color:var(--text);margin-top:6px">설계도 초안 · <span class="mono">terraform fmt/validate</span> · <span class="mono">plan</span> 결과 요약 · 코드 리뷰</p></div>
-        <div><b style="font-size:28px;color:var(--pstrong)">사람만 하는 일</b><p style="font-size:23px;color:var(--text);margin-top:6px"><b>PR 병합 · 포털 apply/destroy 실행 · Authentik 계정 승인 · 아키텍처 결정</b></p></div>
-      </div>
-    </div>
-  </div>
-  <div class="foot"><img src="assets/floro-icon.png" alt="">3조 · Floe 데모를 코드로 배포하다<span class="rub">평가 3 · AI 활용 (20점)</span><b>10 / 22</b></div>
-
-  <aside class="notes"><p>AI는 개발 과정에서 적극적으로 쓰되, 데모 런타임 안에는 넣지 않았습니다.</p><p>첫째, Claude Code 에이전트와 협업해 전체 `main` 커밋 37개 중 28개에 `Co-Authored-By` 공동 작성 표시를 남겼고, AI가 초안을 쓴 문서에는 `claude-drafted` 표시를 달아 투명하게 구분했습니다.</p><p>둘째, `.claude/` 폴더에 안전 훅을 걸어 AI가 `main` 브랜치에 직접 푸시하거나 강제 푸시, 비밀값 커밋을 하지 못하게 기술적으로 막았습니다.</p><p>셋째, 사람과 AI의 경계를 명확히 그었습니다. AI는 설계도 초안과 `validate`, `plan` 요약까지만 하고, 실제 PR 병합과 포털 `apply · destroy`, 계정 승인은 반드시 사람이 수행합니다.</p><p>`[40초]`</p></aside>
+<section class="slide" aria-label="10 / 15">
+<h2 class="abs" style="left:108px;top:88px;width:1704px;height:110px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><span style="font-size:72px;font-weight:700;color:#14171F">지금 떠 있습니다</span></h2>
+<img class="abs" src="assets/floro-icon.png" alt="" style="left:108px;top:1016px;width:28px;height:28px;">
+<div class="abs" style="left:146px;top:1012px;width:760px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#697383;font-weight:400">3조 · Floe 데모를 코드로 배포하다</span></div></div>
+<div class="abs" style="left:1012px;top:1012px;width:800px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:right;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#697383;font-weight:400">평가 4 · 20점     10 / 15</span></div></div>
+<img class="abs" src="assets/w_live_intro.png" alt="floe.ivyberyl-lab.com/intro/ 소개 페이지 화면 (12/1)" style="left:108px;top:236px;width:980px;">
+<div class="abs" style="left:108px;top:920px;width:980px;height:50px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:34px;color:#697383;font-weight:400">floe.ivyberyl-lab.com — 소개 서버 EC2 · 12/1 아침 응답 200</span></div></div>
+<img class="abs" src="assets/w_login.png" alt="portal.ivyberyl.com 로그인 화면, GitHub 로그인 단추" style="left:1144px;top:236px;width:600px;">
+<div class="abs" style="left:1144px;top:716px;width:668px;height:44px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:34px;color:#697383;font-weight:400">포털 — GitHub 계정으로 로그인</span></div></div>
+<div class="abs" style="left:1144px;top:790px;width:668px;height:130px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#E6F4EC;border-radius:20px;padding:22px 28px;"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:42px;color:#15803D;font-weight:700">plan · apply · destroy 통과</span></div><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:32px;color:#15803D;font-weight:400">세 층 시험 · PR #28 · 11/30 병합</span></div></div>
+<aside class="notes"><p>지금 배포된 상태입니다. 오늘 아침 소개 사이트와 포털이 모두 응답했고, 포털은 GitHub 계정으로 들어갑니다. 세 층 plan, apply, destroy 시험은 PR 28번에서 통과했습니다.</p></aside>
 </section>
 
-<!-- 11 Terraform 4묶음 구조 (PR #28 최신 실측: 20개 .tf, 36개 resource) -->
-<section class="slide">
-  <div class="k">평가 3 · IaC 아키텍처 (PR #28 최신 실측 · .tf 20개 · resource 36개)</div>
-  <h2>변경 주기와 권한에 따라 Terraform을 네 묶음으로 분리했다</h2>
-  <div class="c4" style="top:248px;height:550px">
-    <div>
-      <span class="badge ok">1층 · 운영 중</span>
-      <div class="mono" style="font-size:30px;font-weight:800;color:var(--strong);margin-top:16px">infra/</div>
-      <div class="muted" style="font-size:21px;margin-top:4px">정적 호스팅 · 보관소 (4개 .tf)</div>
-      <div style="font-size:64px;font-weight:800;color:var(--primary);margin-top:18px;line-height:1">11<span style="font-size:26px;color:var(--muted);font-weight:600"> resources</span></div>
-      <ul style="margin-top:20px;list-style:none;font-size:21px;line-height:1.65;color:var(--text)">
-        <li>· S3 보관소 (<span class="mono">site/</span> · <span class="mono">bundles/</span> · <span class="mono">state/</span>)</li>
-        <li>· AES256 암호화 · 버전 관리 30일</li>
-        <li>· CloudFront 배포 + OAC 서명</li>
-        <li>· 폴더 경로 CloudFront Function</li>
-      </ul>
-    </div>
-    <div style="background:var(--pweak);border-color:#BFD4FF">
-      <span class="badge">2층 · PR #28 경량화</span>
-      <div class="mono" style="font-size:30px;font-weight:800;color:var(--strong);margin-top:16px">infra/platform/</div>
-      <div class="muted" style="font-size:21px;margin-top:4px">인증서 · 역할 · SSM (7개 .tf)</div>
-      <div style="font-size:64px;font-weight:800;color:var(--pstrong);margin-top:18px;line-height:1">10<span style="font-size:26px;color:var(--pstrong);font-weight:600"> resources</span></div>
-      <ul style="margin-top:20px;list-style:none;font-size:21px;line-height:1.65;color:var(--text)">
-        <li>· <b> 제거:</b> Floe 포털 EC2 · ECR (19→10개)</li>
-        <li>· <b>추가:</b> <span class="mono">tls.tf</span> Cloudflare Origin CA</li>
-        <li>· SSM <span class="mono">/tls/origin-cert</span> · <span class="mono">origin-key</span></li>
-        <li>· SSM 문서 <span class="mono">site-pull</span> · 서버 IAM 역할</li>
-      </ul>
-    </div>
-    <div>
-      <span class="badge ok">3층 · PR #28 자동화</span>
-      <div class="mono" style="font-size:28px;font-weight:800;color:var(--strong);margin-top:16px">templates/floe-site/</div>
-      <div class="muted" style="font-size:21px;margin-top:4px">skeleton/ 소개 서버 (4개 .tf)</div>
-      <div style="font-size:64px;font-weight:800;color:var(--primary);margin-top:18px;line-height:1">6<span style="font-size:26px;color:var(--muted);font-weight:600"> resources</span></div>
-      <ul style="margin-top:20px;list-style:none;font-size:21px;line-height:1.65;color:var(--text)">
-        <li>· 소개 서버 EC2 (<span class="mono">t3.micro</span>, AL2023)</li>
-        <li>· 앱 디스크 EBS (<span class="mono">gp3 8GB</span>) + Attachment</li>
-        <li>· 고정 IP (EIP) + Cloudflare 443 SG</li>
-        <li>· <b>추가:</b> <span class="mono">cloudflare_dns_record.site</span></li>
-      </ul>
-    </div>
-    <div>
-      <span class="badge gray">계정 관리 · 11/17 적용</span>
-      <div class="mono" style="font-size:30px;font-weight:800;color:var(--strong);margin-top:16px">infra/account/</div>
-      <div class="muted" style="font-size:21px;margin-top:4px">팀 IAM · 예산 알림 (5개 .tf)</div>
-      <div style="font-size:64px;font-weight:800;color:var(--strong);margin-top:18px;line-height:1">9<span style="font-size:26px;color:var(--muted);font-weight:600"> resources</span></div>
-      <ul style="margin-top:20px;list-style:none;font-size:21px;line-height:1.65;color:var(--text)">
-        <li>· IAM 그룹 3개 (배포 · 사이트 · 공통)</li>
-        <li>· 팀원 5명 IAM 사용자 및 멤버십</li>
-        <li>· 본인 MFA · 비밀번호 관리 정책</li>
-        <li>· 월 $40 예산 알림 (50% · 100%)</li>
-      </ul>
-    </div>
-  </div>
-  <div class="card" style="left:108px;right:108px;top:830px;height:122px;padding:22px 36px;display:flex;align-items:center;justify-content:space-between">
-    <div style="font-size:23px;line-height:1.55">
-      <b>상태 파일 분리 · 잠금:</b> <span class="mono">sandbox.yml</span> 러너가 1층(<span class="mono">infra</span>) → 2층(<span class="mono">platform</span>) → 3층(<span class="mono">site</span>) 상태를 순서대로 읽고 쓰며 동시 실행을 차단<br>
-      <b>Git 보안 원칙:</b> <span class="mono">*.tfstate</span> · <span class="mono">backend.tf</span> · 실제 값이 든 <span class="mono">*.tfvars</span>는 절대 커밋하지 않고 <span class="mono">*.tfvars.example</span>만 저장소에 유지
-    </div>
-    <div class="mono" style="font-size:28px;font-weight:800;color:var(--primary);text-align:right;flex:none">총 20개 .tf<br>36개 Resources</div>
-  </div>
-  <div class="foot"><img src="assets/floro-icon.png" alt="">3조 · Floe 데모를 코드로 배포하다<span class="rub">평가 3 · Terraform 구조 (20점)</span><b>11 / 22</b></div>
-
-  <aside class="notes"><p>최신 `origin/main` 기준 Terraform 코드는 총 **20개 `.tf` 파일, 36개 리소스**이며 네 묶음으로 나뉩니다.</p><p>첫째, **1층 `infra/`(자원 11개)**는 S3 보관소와 CloudFront CDN입니다.</p><p>둘째, **2층 `infra/platform/`(자원 10개)**은 PR 28번에서 가장 깔끔해진 부분입니다. 기존에 있던 포털 서버 EC2와 ECR 등 9개 자원을 덜어내 19개에서 10개로 경량화하고, 대신 `tls.tf`를 추가해 Cloudflare Origin CA 인증서를 자동 발급하여 SSM Parameter Store에 넣도록 만들었습니다.</p><p>셋째, **3층 `templates/floe-site/skeleton/`(자원 6개)**은 소개 페이지 EC2, 앱 EBS 디스크, 고정 IP, 보안 그룹에 더해 Cloudflare DNS 레코드까지 코드로 생성합니다.</p><p>넷째, **`infra/account/`(자원 9개)**는 계정 주인이 한 번 적용하는 팀원 5명 IAM 그룹과 월 40달러 예산 알림입니다.</p><p>`[45초]`</p></aside>
+<section class="slide" aria-label="11 / 15">
+<h2 class="abs" style="left:108px;top:88px;width:1704px;height:110px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><span style="font-size:72px;font-weight:700;color:#14171F">시연은 이 차례로 · 약 4분 30초</span></h2>
+<img class="abs" src="assets/floro-icon.png" alt="" style="left:108px;top:1016px;width:28px;height:28px;">
+<div class="abs" style="left:146px;top:1012px;width:760px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#697383;font-weight:400">3조 · Floe 데모를 코드로 배포하다</span></div></div>
+<div class="abs" style="left:1012px;top:1012px;width:800px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:right;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#697383;font-weight:400">평가 5 · 25점     11 / 15</span></div></div>
+<div class="abs" style="left:108px;top:244px;width:1704px;height:150px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;background:#FFFFFF;border-radius:20px;padding:22px 28px;"></div>
+<div class="abs" style="left:140px;top:283px;width:72px;height:72px;display:flex;flex-direction:column;justify-content:center;text-align:center;background:#2B6BF3;border-radius:50%;padding:0px 0px;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:48px;color:#FFFFFF;font-weight:700">1</span></div></div>
+<div class="abs" style="left:250px;top:244px;width:1240px;height:150px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:50px;color:#14171F;font-weight:700">floe.ivyberyl-lab.com 열기</span></div><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:36px;color:#697383;font-weight:400">시연 입구 → 소개 → 내비게이터</span></div></div>
+<div class="abs" style="left:1500px;top:244px;width:280px;height:150px;display:flex;flex-direction:column;justify-content:center;text-align:right;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:44px;color:#14171F;font-weight:700">1분 30초</span></div></div>
+<div class="abs" style="left:108px;top:416px;width:1704px;height:150px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;background:#FFFFFF;border-radius:20px;padding:22px 28px;"></div>
+<div class="abs" style="left:140px;top:455px;width:72px;height:72px;display:flex;flex-direction:column;justify-content:center;text-align:center;background:#2B6BF3;border-radius:50%;padding:0px 0px;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:48px;color:#FFFFFF;font-weight:700">2</span></div></div>
+<div class="abs" style="left:250px;top:416px;width:1240px;height:150px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:50px;color:#14171F;font-weight:700">portal.ivyberyl.com에 GitHub로 로그인</span></div><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:36px;color:#697383;font-weight:400">floe-site 템플릿 고르기</span></div></div>
+<div class="abs" style="left:1500px;top:416px;width:280px;height:150px;display:flex;flex-direction:column;justify-content:center;text-align:right;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:44px;color:#14171F;font-weight:700">1분</span></div></div>
+<div class="abs" style="left:108px;top:588px;width:1704px;height:150px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;background:#FFFFFF;border-radius:20px;padding:22px 28px;"></div>
+<div class="abs" style="left:140px;top:627px;width:72px;height:72px;display:flex;flex-direction:column;justify-content:center;text-align:center;background:#2B6BF3;border-radius:50%;padding:0px 0px;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:48px;color:#FFFFFF;font-weight:700">3</span></div></div>
+<div class="abs" style="left:250px;top:588px;width:1240px;height:150px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:50px;color:#14171F;font-weight:700">터미널에서 terraform plan 돌리기</span></div><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:36px;color:#697383;font-weight:400">만들 것 목록만 보이고, 실제로는 만들지 않는다</span></div></div>
+<div class="abs" style="left:1500px;top:588px;width:280px;height:150px;display:flex;flex-direction:column;justify-content:center;text-align:right;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:44px;color:#14171F;font-weight:700">1분 30초</span></div></div>
+<div class="abs" style="left:108px;top:760px;width:1704px;height:150px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;background:#FFFFFF;border-radius:20px;padding:22px 28px;"></div>
+<div class="abs" style="left:140px;top:799px;width:72px;height:72px;display:flex;flex-direction:column;justify-content:center;text-align:center;background:#2B6BF3;border-radius:50%;padding:0px 0px;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:48px;color:#FFFFFF;font-weight:700">4</span></div></div>
+<div class="abs" style="left:250px;top:760px;width:1240px;height:150px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:50px;color:#14171F;font-weight:700">GitHub PR #28 · Jira 보드</span></div><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:36px;color:#697383;font-weight:400">일감 → PR → 자동 검사 → 병합</span></div></div>
+<div class="abs" style="left:1500px;top:760px;width:280px;height:150px;display:flex;flex-direction:column;justify-content:center;text-align:right;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:44px;color:#14171F;font-weight:700">30초</span></div></div>
+<div class="abs" style="left:108px;top:940px;width:1704px;height:50px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:34px;color:#697383;font-weight:400">화면이 안 열리거나 plan이 멈추면 10장 · 12장으로 설명한다</span></div></div>
+<aside class="notes"><p>이제 시연입니다. 사이트, 포털, 그리고 제 노트북에서 terraform plan을 직접 돌리는 순서로 보여 드리겠습니다. (시연 대본으로 넘어감)</p></aside>
 </section>
 
-<!-- 12 PR #28 구조 전환 및 3층 배포 파이프라인 (Dark) -->
-<section class="slide dark" style="background-image:url(assets/bg_dark.png)">
-  <div class="k">평가 3 · 클라우드 배포 (PR #28 아키텍처 전환 &amp; 3층 자동 실행)</div>
-  <h2>포털 EC2를 걷어내고, 3개 층 연속 프로비저닝으로 완성했다</h2>
-  <div class="term" style="left:108px;top:248px;width:860px;height:690px">
-    <div class="bar"><i></i><i></i><i></i><span>templates/floe-site/template.yaml · 3층 실행 spec (PR #28)</span></div>
-<pre><span class="cm"># portal.ivyberyl.com → infra-provisioning sandbox.yml 호출</span>
-<span class="kw">steps:</span>
-  - <span class="kw">id:</span> run
-    <span class="kw">action:</span> <span class="st">ivyberyl:sandbox:run</span>
-    <span class="kw">input:</span>
-      <span class="kw">source:</span> <span class="st">floe</span>
-      <span class="kw">action:</span> <span class="fn">${{ parameters.action }}</span>  <span class="cm"># plan | apply | destroy</span>
-      <span class="kw">spec:</span>
-        <span class="kw">layers:</span>
-          - <span class="kw">name:</span> <span class="st">infra</span>      <span class="cm"># 1층: S3 보관소 + CloudFront (11)</span>
-            <span class="kw">dir:</span> infra
-          - <span class="kw">name:</span> <span class="st">platform</span>   <span class="cm"># 2층: Origin CA TLS + SSM + Role (10)</span>
-            <span class="kw">dir:</span> infra/platform
-          - <span class="kw">name:</span> <span class="st">site</span>       <span class="cm"># 3층: EC2 + EBS + EIP + DNS 레코드 (6)</span>
-            <span class="kw">dir:</span> templates/floe-site/skeleton
-        <span class="kw">site:</span>
-          <span class="kw">mode:</span> <span class="st">s3-pull</span>      <span class="cm"># apply 직후 site/ 업로드 → SSM site-pull</span>
-          <span class="kw">ssm_document:</span> <span class="st">floe-demo-site-pull</span></pre>
-  </div>
-  <div class="card" style="left:1010px;top:248px;width:802px;height:690px;padding:34px 40px;display:flex;flex-direction:column;justify-content:space-between">
-    <div>
-      <div class="mono" style="font-size:21px;font-weight:700;color:var(--dpstrong)">BEFORE (11/25 v2) vs AFTER (11/30 PR #28 병합)</div>
-      <div style="font-size:34px;font-weight:800;color:var(--dstrong);margin-top:8px">왜 구조를 바꾸었나?</div>
-      <div style="margin-top:22px;display:flex;flex-direction:column;gap:20px">
-        <div style="padding:18px 22px;border-radius:16px;background:#1C212B;border:1px solid var(--dline)">
-          <div style="font-size:23px;font-weight:800;color:#FFBE80">1. 중복 포털 EC2 제거 → 상설 포털 단일화</div>
-          <div style="font-size:20px;color:var(--dmuted);margin-top:4px">Floe 전용 EC2에 Backstage를 또 띄우는 대신, 이미 운영 중인 <span class="mono" style="color:var(--dtext)">portal.ivyberyl.com</span> 상설 포털 하나로 통합해 비용과 관리 부담 제거</div>
-        </div>
-        <div style="padding:18px 22px;border-radius:16px;background:#1C212B;border:1px solid var(--dline)">
-          <div style="font-size:23px;font-weight:800;color:#7FD39B">2. 11/25 OIDC 실패 해결 → sandbox.yml 러너 검증 완료</div>
-          <div style="font-size:20px;color:var(--dmuted);margin-top:4px">저장소의 <span class="mono">provision.yml</span> 대신 검증된 <span class="mono" style="color:var(--dtext)">infra-provisioning</span> 러너(<span class="mono">/infra-provisioning/</span> IAM 경로)가 3개 층 <span class="mono" style="color:#7FD39B">plan · apply · destroy</span> 테스트 모두 통과</div>
-        </div>
-        <div style="padding:18px 22px;border-radius:16px;background:#1C212B;border:1px solid var(--dline)">
-          <div style="font-size:23px;font-weight:800;color:var(--dpstrong)">3. 수동 인증서 · 수동 DNS 입력 완전 제거</div>
-          <div style="font-size:20px;color:var(--dmuted);margin-top:4px"><span class="mono" style="color:var(--dtext)">tls.tf</span>가 Cloudflare API로 인증서를 발급해 SSM에 넣고, <span class="mono" style="color:var(--dtext)">skeleton/</span>이 DNS A 레코드까지 자동 생성</div>
-        </div>
-      </div>
-    </div>
-    <div style="padding:16px 22px;border-radius:14px;background:var(--dpweak);border:1px solid var(--dpline);display:flex;align-items:center;justify-content:space-between">
-      <span style="font-size:21px;font-weight:700;color:var(--dstrong)">로컬 검증 명령어</span>
-      <span class="mono" style="font-size:19px;color:var(--dpstrong)">terraform -chdir=infra/platform init -backend=false &amp;&amp; validate</span>
-    </div>
-  </div>
-  <div class="foot"><img src="assets/floro-icon.png" alt="">3조 · Floe 데모를 코드로 배포하다<span class="rub">평가 3 · 클라우드 배포 명령어 · PR #28 (20점)</span><b>12 / 22</b></div>
-
-  <aside class="notes"><p>12장은 이번 발표에서 가장 강조하고 싶은 **PR 28번 아키텍처 전환**입니다.</p><p>왼쪽 코드 창은 `templates/floe-site/template.yaml`의 실제 `spec` 블록입니다. 포털이 `ivyberyl:sandbox:run` 액션을 부르면 러너가 `infra` → `platform` → `site` 세 층을 순서대로 돌리고 `s3-pull` 모드로 사이트 파일까지 배치합니다.</p><p>오른쪽은 11월 25일 이전 계획과 비교한 세 가지 진화입니다. 첫째, 중복 포털 EC2를 없애고 상설 포털 `portal.ivyberyl.com` 하나로 통합했습니다. 둘째, 11월 25일 구 `provision.yml`에서 겪었던 OIDC 역할 위임 실패를 `infra-provisioning`의 `sandbox.yml` 러너 체계로 일원화해 해결했습니다. 셋째, 사람이 수동으로 인증서와 DNS를 넣던 단계를 100% Terraform 코드로 자동화했습니다.</p><p>`[50초]`</p></aside>
+<section class="slide" aria-label="12 / 15">
+<h2 class="abs" style="left:108px;top:88px;width:1704px;height:110px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><span style="font-size:72px;font-weight:700;color:#14171F">버튼 하나가 세 층을 차례로 만든다</span></h2>
+<img class="abs" src="assets/floro-icon.png" alt="" style="left:108px;top:1016px;width:28px;height:28px;">
+<div class="abs" style="left:146px;top:1012px;width:760px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#697383;font-weight:400">3조 · Floe 데모를 코드로 배포하다</span></div></div>
+<div class="abs" style="left:1012px;top:1012px;width:800px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:right;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#697383;font-weight:400">평가 5 · 25점     12 / 15</span></div></div>
+<div class="abs" style="left:108px;top:250px;width:300px;height:170px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#FFFFFF;border-radius:20px;padding:12px 26px;"><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:48px;color:#14171F;font-weight:700">로그인</span></div><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:34px;color:#697383;font-weight:400">GitHub 계정</span></div></div>
+<svg class="abs" aria-hidden="true" style="left:0;top:0" width="1920" height="1080"><defs><marker id="m12" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="16" refY="9" orient="auto"><path d="M0,0 L18,9 L0,18 z" fill="#2B6BF3"/></marker></defs><line x1="412" y1="335" x2="455" y2="335" stroke="#2B6BF3" stroke-width="6" marker-end="url(#m12)"/></svg>
+<div class="abs" style="left:459px;top:250px;width:300px;height:170px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#FFFFFF;border-radius:20px;padding:12px 26px;"><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:48px;color:#14171F;font-weight:700">양식 고르기</span></div><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:34px;color:#697383;font-weight:400">floe-site</span></div></div>
+<svg class="abs" aria-hidden="true" style="left:0;top:0" width="1920" height="1080"><defs><marker id="m13" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="16" refY="9" orient="auto"><path d="M0,0 L18,9 L0,18 z" fill="#2B6BF3"/></marker></defs><line x1="763" y1="335" x2="806" y2="335" stroke="#2B6BF3" stroke-width="6" marker-end="url(#m13)"/></svg>
+<div class="abs" style="left:810px;top:250px;width:300px;height:170px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#FFFFFF;border-radius:20px;padding:12px 26px;"><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:48px;color:#14171F;font-weight:700">러너 시작</span></div><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:34px;color:#697383;font-weight:400">임시 출입증</span></div></div>
+<svg class="abs" aria-hidden="true" style="left:0;top:0" width="1920" height="1080"><defs><marker id="m14" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="16" refY="9" orient="auto"><path d="M0,0 L18,9 L0,18 z" fill="#2B6BF3"/></marker></defs><line x1="1114" y1="335" x2="1157" y2="335" stroke="#2B6BF3" stroke-width="6" marker-end="url(#m14)"/></svg>
+<div class="abs" style="left:1161px;top:250px;width:300px;height:170px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#FFFFFF;border-radius:20px;padding:12px 26px;"><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:48px;color:#14171F;font-weight:700">1 · 2 · 3층</span></div><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:34px;color:#697383;font-weight:400">차례로 만든다</span></div></div>
+<svg class="abs" aria-hidden="true" style="left:0;top:0" width="1920" height="1080"><defs><marker id="m15" markerUnits="userSpaceOnUse" markerWidth="18" markerHeight="18" refX="16" refY="9" orient="auto"><path d="M0,0 L18,9 L0,18 z" fill="#2B6BF3"/></marker></defs><line x1="1465" y1="335" x2="1508" y2="335" stroke="#2B6BF3" stroke-width="6" marker-end="url(#m15)"/></svg>
+<div class="abs" style="left:1512px;top:250px;width:300px;height:170px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#EBF2FF;border-radius:20px;padding:12px 26px;"><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:48px;color:#1D4FC0;font-weight:700">사이트 개통</span></div><div style="line-height:1.2;white-space:pre-wrap"><span style="font-size:34px;color:#697383;font-weight:400">파일 81개 올림</span></div></div>
+<div class="abs" style="left:220px;top:616px;width:1480px;height:8px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;background:#BFD4FF;border-radius:4px;padding:22px 28px;"></div>
+<div class="abs" style="left:202px;top:602px;width:36px;height:36px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;background:#FFFFFF;border-radius:50%;padding:22px 28px;border:3px solid #2B6BF3;"></div>
+<div class="abs" style="left:180px;top:670px;width:560px;height:200px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:52px;color:#14171F;font-weight:700">11/17</span></div><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:42px;color:#14171F;font-weight:700">1층 첫 적용</span></div><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:36px;color:#697383;font-weight:400">S3 · CloudFront 개통</span></div></div>
+<div class="abs" style="left:942px;top:602px;width:36px;height:36px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;background:#FFFFFF;border-radius:50%;padding:22px 28px;border:3px solid #2B6BF3;"></div>
+<div class="abs" style="left:700px;top:670px;width:560px;height:200px;display:flex;flex-direction:column;justify-content:flex-start;text-align:center;"><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:52px;color:#14171F;font-weight:700">11/25</span></div><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:42px;color:#14171F;font-weight:700">옛 워크플로 plan</span></div><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:36px;color:#697383;font-weight:400">권한에서 막힘</span></div></div>
+<div class="abs" style="left:1682px;top:602px;width:36px;height:36px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;background:#2B6BF3;border-radius:50%;padding:22px 28px;border:3px solid #2B6BF3;"></div>
+<div class="abs" style="left:1180px;top:670px;width:560px;height:200px;display:flex;flex-direction:column;justify-content:flex-start;text-align:right;"><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:52px;color:#2B6BF3;font-weight:700">11/30</span></div><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:42px;color:#14171F;font-weight:700">PR #28</span></div><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:36px;color:#697383;font-weight:400">plan · apply · destroy 통과</span></div></div>
+<aside class="notes"><p>방금 plan으로 본 것을 포털 버튼 하나가 대신 해 줍니다. 로그인하고 양식을 고르면 러너가 임시 출입증으로 세 층을 만들고 사이트 파일까지 올립니다. 11월 25일 옛 방식이 권한에서 막혔고, 11월 30일 러너를 하나로 합쳐 통과했습니다.</p></aside>
 </section>
 
-<!-- 13 보안 설계 (OS 8장 터미널 vs 화이트 카드 대조 레이아웃 이식) -->
-<section class="slide">
-  <div class="k">평가 3 · 클라우드 보안 설계 (Zero Long-lived Keys · Zero SSH)</div>
-  <h2>오래 가는 키도, 열린 22번 포트도, 수동 비밀값도 없다</h2>
-  <div class="abs" style="left:108px;top:272px;width:240px;display:flex;flex-direction:column">
-    <div style="height:108px;display:flex;align-items:center;font-size:27px;font-weight:800;color:var(--strong)">배포 자격증명</div>
-    <div style="height:108px;display:flex;align-items:center;font-size:27px;font-weight:800;color:var(--strong)">TLS 인증서</div>
-    <div style="height:108px;display:flex;align-items:center;font-size:27px;font-weight:800;color:var(--strong)">서버 접속·제어</div>
-    <div style="height:108px;display:flex;align-items:center;font-size:27px;font-weight:800;color:var(--strong)">네트워크 방화벽</div>
-    <div style="height:108px;display:flex;align-items:center;font-size:27px;font-weight:800;color:var(--strong)">S3 버킷 보호</div>
-    <div style="height:108px;display:flex;align-items:center;font-size:27px;font-weight:800;color:var(--strong)">계정 · 비용 통제</div>
-  </div>
-  <div class="term" style="left:360px;top:214px;width:690px;height:716px">
-    <div class="bar"><i></i><i></i><i></i><span>기존 수동 운영 방식 (취약한 관행)</span></div>
-    <div style="padding:0 34px">
-      <div style="height:108px;display:flex;align-items:center;border-bottom:1px solid #232A36;font:23px var(--mono)"><span style="color:#FFBE80;margin-right:14px">✗</span>AWS_ACCESS_KEY_ID 장기 키 공유</div>
-      <div style="height:108px;display:flex;align-items:center;border-bottom:1px solid #232A36;font:23px var(--mono)"><span style="color:#FFBE80;margin-right:14px">✗</span>로컬에서 origin.key 수동 업로드</div>
-      <div style="height:108px;display:flex;align-items:center;border-bottom:1px solid #232A36;font:23px var(--mono)"><span style="color:#FFBE80;margin-right:14px">✗</span>ssh -i key.pem ec2-user@서버IP</div>
-      <div style="height:108px;display:flex;align-items:center;border-bottom:1px solid #232A36;font:23px var(--mono)"><span style="color:#FFBE80;margin-right:14px">✗</span>0.0.0.0/0 포트 22 · 80 전체 개방</div>
-      <div style="height:108px;display:flex;align-items:center;border-bottom:1px solid #232A36;font:23px var(--mono)"><span style="color:#FFBE80;margin-right:14px">✗</span>버킷 전체 Public 열기 · 루트 sync</div>
-      <div style="height:108px;display:flex;align-items:center;font:23px var(--mono)"><span style="color:#FFBE80;margin-right:14px">✗</span>공용 관리자 계정 · 비용 사후 확인</div>
-    </div>
-  </div>
-  <div class="card" style="left:1082px;top:214px;width:730px;height:716px;padding:0;overflow:hidden">
-    <div style="height:56px;display:flex;align-items:center;gap:10px;padding:0 26px;background:var(--pweak);border-bottom:1px solid var(--line);font-size:22px;font-weight:800;color:var(--pstrong)">
-      <img src="assets/floro-icon.png" alt="" style="width:22px;border-radius:5px">Floe · Terraform 보안 아키텍처 (PR #28)
-    </div>
-    <div style="padding:0 32px">
-      <div style="height:108px;display:flex;align-items:center;border-bottom:1px solid var(--line);font-size:24px;color:var(--strong)"><b>GitHub OIDC 임시 역할</b>&nbsp;<span class="muted" style="font-size:21px">(실행 때만 잠깐 빌림)</span></div>
-      <div style="height:108px;display:flex;align-items:center;border-bottom:1px solid var(--line);font-size:24px;color:var(--strong)"><b class="mono" style="color:var(--primary)">tls.tf</b><b>가 Origin CA 자동 발급</b>&nbsp;<span class="muted" style="font-size:21px">(SSM SecureString)</span></div>
-      <div style="height:108px;display:flex;align-items:center;border-bottom:1px solid var(--line);font-size:24px;color:var(--strong)"><b>SSH 완전 폐쇄 · SSM </b><b class="mono" style="color:var(--primary)">site-pull</b>&nbsp;<span class="muted" style="font-size:21px">(문서 1개로만 제어)</span></div>
-      <div style="height:108px;display:flex;align-items:center;border-bottom:1px solid var(--line);font-size:24px;color:var(--strong)"><b>Cloudflare IPv4 대역 443만 허용</b>&nbsp;<span class="muted" style="font-size:21px">(원본 IP 직접 접근 차단)</span></div>
-      <div style="height:108px;display:flex;align-items:center;border-bottom:1px solid var(--line);font-size:24px;color:var(--strong)"><b>Public 차단 + CloudFront OAC</b>&nbsp;<span class="muted" style="font-size:21px">(<span class="mono">site/</span> 칸만 읽기 허용)</span></div>
-      <div style="height:108px;display:flex;align-items:center;font-size:24px;color:var(--strong)"><b>IAM 3그룹 최소 권한 + 월 $40 예산 알림</b>&nbsp;<span class="muted" style="font-size:21px">(50%·100% 메일)</span></div>
-    </div>
-  </div>
-  <div class="foot"><img src="assets/floro-icon.png" alt="">3조 · Floe 데모를 코드로 배포하다<span class="rub">평가 3 · 보안 설계 (20점)</span><b>13 / 22</b></div>
-
-  <aside class="notes"><p>보안 설계는 기존 수동 운영 관행과 1:1로 비교해 정리했습니다.</p><p>장기 AWS 액세스 키 대신 **GitHub OIDC 임시 자격증명**을 쓰고, 로컬에서 인증서 개인 키를 다루는 대신 **`tls.tf`가 Cloudflare Origin CA를 발급해 바로 SSM `SecureString`에 저장**합니다.</p><p>또한 EC2 서버는 **22번 SSH 포트를 아예 열지 않고** 오직 SSM `site-pull` 문서 하나로만 명령을 내리며, 방화벽(Security Group)은 **Cloudflare IPv4 대역에서 오는 443 포트만** 허용합니다. S3 버킷은 퍼블릭 액세스를 전면 차단하고 CloudFront OAC만 `site/` 칸을 읽도록 잠갔습니다.</p><p>`[40초]`</p></aside>
+<section class="slide" aria-label="13 / 15">
+<h2 class="abs" style="left:108px;top:88px;width:1704px;height:110px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><span style="font-size:72px;font-weight:700;color:#14171F">다섯 명이 나눠 맡은 일</span></h2>
+<img class="abs" src="assets/floro-icon.png" alt="" style="left:108px;top:1016px;width:28px;height:28px;">
+<div class="abs" style="left:146px;top:1012px;width:760px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#697383;font-weight:400">3조 · Floe 데모를 코드로 배포하다</span></div></div>
+<div class="abs" style="left:1012px;top:1012px;width:800px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:right;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#697383;font-weight:400">평가 6 · 10점     13 / 15</span></div></div>
+<table class="abs dt" style="left:108px;top:236px;width:1704px"><colgroup><col style="width:220px"><col style="width:800px"><col style="width:684px"></colgroup><tr><th style="height:60px;font-size:30px">이름</th><th style="height:60px;font-size:30px">맡은 일 (Jira)</th><th style="height:60px;font-size:30px">결과</th></tr><tr><td style="height:124px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:44px;color:#14171F;font-weight:700">이재엽</span></div></td><td style="height:124px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:40px;color:#354153;font-weight:400">PM · 발표 · AWS 기초 구축 · Jira 연동 · 팀원 계정</span></div></td><td style="height:124px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:40px;color:#14171F;font-weight:400">1층 S3 · CloudFront 첫 적용 (11/17)</span></div></td></tr><tr><td style="height:124px;background:#F7F8FB;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:44px;color:#14171F;font-weight:700">송해광</span></div></td><td style="height:124px;background:#F7F8FB;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:40px;color:#354153;font-weight:400">Terraform 템플릿 · Backstage 포털 · 인증 · GitHub 러너 · 데모 배포</span></div></td><td style="height:124px;background:#F7F8FB;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:40px;color:#14171F;font-weight:400">상설 포털 · PR #28 세 층 배포 통과</span></div></td></tr><tr><td style="height:110px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:44px;color:#14171F;font-weight:700">오성준</span></div></td><td style="height:110px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:40px;color:#354153;font-weight:400">데모 온보딩 페이지</span></div></td><td rowspan="3" style="height:330px;background:#EBF2FF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:42px;color:#14171F;font-weight:700">모르는 부분은 배우며 채움</span></div><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:36px;color:#14171F;font-weight:400">백엔드는 송해광에게</span></div><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:36px;color:#14171F;font-weight:400">팀으로 일하는 법은 이재엽에게</span></div><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:34px;color:#1D4FC0;font-weight:700">→ 스스로 준비하고 공부할 바탕을 만듦</span></div></td></tr><tr><td style="height:110px;background:#F7F8FB;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:44px;color:#14171F;font-weight:700">김주경</span></div></td><td style="height:110px;background:#F7F8FB;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:40px;color:#354153;font-weight:400">발표 대본</span></div></td></tr><tr><td style="height:110px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:44px;color:#14171F;font-weight:700">박민혁</span></div></td><td style="height:110px;background:#FFFFFF;text-align:left"><div style="line-height:1.25;white-space:pre-wrap"><span style="font-size:40px;color:#354153;font-weight:400">데모 랜딩 페이지</span></div></td></tr></table>
+<div class="abs" style="left:108px;top:920px;width:1704px;height:44px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:32px;color:#697383;font-weight:400">맡은 일은 Jira AWS2026 보드 기준</span></div></div>
+<aside class="notes"><p>역할입니다. 저는 PM과 발표, AWS 첫 구축과 Jira 연동을 맡았고, 송해광 님은 Terraform 템플릿과 포털, 러너를 맡아 PR 28번을 완성했습니다. 오성준 님은 데모 온보딩 페이지, 김주경 님은 발표 대본, 박민혁 님은 랜딩 페이지를 맡았고, 모르는 부분은 배우며 채웠습니다. 백엔드는 송해광 님에게, 팀으로 일하는 법은 저에게 배우면서 스스로 준비하고 공부할 바탕을 만들었습니다.</p></aside>
 </section>
 
-<!-- 14 Backstage 포털 · GitHub ID 연동 로그인 (PR #28 template.yaml 양식 반영) -->
-<section class="slide">
-  <div class="k">평가 3 · 셀프서비스 포털 (portal.ivyberyl.com · GitHub ID 연동 로그인 전환 완료)</div>
-  <h2>GitHub으로 로그인해 포털에서 동작만 고르면 배포된다</h2>
-  <div class="win-card abs" style="left:108px;top:244px;width:820px;height:412px">
-    <div class="wbar"><i></i><i></i><i></i><span>https://portal.ivyberyl.com (로그인 서버 주소 가림)</span><span class="badge ok" style="margin-left:auto;font-size:15px;padding:3px 10px">200 OK · 상설 포털</span></div>
-    <div style="flex:1;background:#171B23;display:grid;place-items:center;overflow:hidden;padding:12px">
-      <img src="assets/portal.png" alt="Backstage 포털 로그인 화면" style="max-width:100%;max-height:336px;object-fit:contain;border-radius:12px">
-    </div>
-  </div>
-  <div class="card" style="left:108px;top:680px;width:820px;height:266px;padding:26px 32px">
-    <div class="num">AUTH TRANSITION · 레거시 계정 삭제 → GitHub ID 연동 로그인 전환 완료</div>
-    <div style="font-size:27px;font-weight:800;color:var(--strong);margin-top:6px">GitHub으로 로그인하기만 하면 바로 포털 접근 · 배포 가능</div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px">
-      <div style="background:var(--sub);border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:center"><b class="mono" style="color:var(--muted);font-size:18px">과거 레거시</b><div style="font-size:20px;font-weight:700;color:var(--muted);margin-top:4px">수동 링크·계정 삭제</div></div>
-      <div style="background:var(--pweak);border:1px solid #BFD4FF;border-radius:14px;padding:14px 16px;text-align:center"><b class="mono" style="color:var(--pstrong);font-size:18px">STEP 1</b><div style="font-size:20px;font-weight:700;color:var(--pstrong);margin-top:4px">GitHub ID 로그인</div></div>
-      <div style="background:var(--pweak);border:1px solid #BFD4FF;border-radius:14px;padding:14px 16px;text-align:center"><b class="mono" style="color:var(--pstrong);font-size:18px">STEP 2</b><div style="font-size:20px;font-weight:700;color:var(--pstrong);margin-top:4px">템플릿 선택·실행</div></div>
-      <div style="background:var(--okW);border:1px solid var(--okL);border-radius:14px;padding:14px 16px;text-align:center"><b class="mono" style="color:var(--okS);font-size:18px">STEP 3</b><div style="font-size:20px;font-weight:700;color:var(--okS);margin-top:4px">AWS 3층 자동 배포</div></div>
-    </div>
-  </div>
-  <!-- 오른쪽: PR #28 templates/floe-site/template.yaml 실물 UI 카드 -->
-  <div class="card" style="left:968px;top:244px;width:844px;height:702px;padding:0;overflow:hidden">
-    <div style="height:58px;background:var(--pweak);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 28px">
-      <span style="font-size:23px;font-weight:800;color:var(--pstrong)">Floe 배포 (Floe 레포 · floe-site / floe-sandbox)</span>
-      <span class="mono" style="font-size:18px;color:var(--primary)">template.yaml (PR #28)</span>
-    </div>
-    <div style="padding:28px 34px;display:flex;flex-direction:column;gap:20px">
-      <div>
-        <div style="font-size:21px;font-weight:700;color:var(--strong)">동작 (action) <span class="muted" style="font-weight:400;font-size:19px">— plan 확인 후 같은 ref로 apply</span></div>
-        <div style="display:inline-flex;gap:6px;margin-top:10px;padding:6px;border-radius:14px;background:var(--bg)">
-          <span style="padding:10px 28px;border-radius:10px;background:#FFFFFF;border:1px solid var(--line);font:700 22px var(--mono);color:var(--pstrong)">plan (기본값)</span>
-          <span style="padding:10px 28px;border-radius:10px;font:600 22px var(--mono);color:var(--muted)">apply</span>
-          <span style="padding:10px 28px;border-radius:10px;font:600 22px var(--mono);color:var(--muted)">destroy</span>
-        </div>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
-        <div style="background:var(--sub);border:1px solid var(--line);border-radius:16px;padding:16px 20px">
-          <div style="font-size:19px;font-weight:700;color:var(--muted)">배포 대상 주소 (sandbox)</div>
-          <div class="mono" style="font-size:23px;font-weight:700;color:var(--strong);margin-top:6px">floe.ivyberyl-lab.com</div>
-        </div>
-        <div style="background:var(--sub);border:1px solid var(--line);border-radius:16px;padding:16px 20px">
-          <div style="font-size:19px;font-weight:700;color:var(--muted)">ref / PR 없이 즉시 배포</div>
-          <div class="mono" style="font-size:23px;font-weight:700;color:var(--strong);margin-top:6px">main (또는 40자 커밋 SHA)</div>
-        </div>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px">
-        <div style="background:var(--sub);border:1px solid var(--line);border-radius:16px;padding:16px 20px">
-          <div style="font-size:19px;font-weight:700;color:var(--muted)">run_number (destroy 전용)</div>
-          <div class="mono" style="font-size:21px;color:var(--text);margin-top:6px">마지막 apply의 run_number</div>
-        </div>
-        <div style="background:var(--sub);border:1px solid var(--line);border-radius:16px;padding:16px 20px">
-          <div style="font-size:19px;font-weight:700;color:var(--muted)">구성 수정 (editLayer · 선택)</div>
-          <div class="mono" style="font-size:21px;color:var(--text);margin-top:6px">infra | platform | site</div>
-        </div>
-      </div>
-      <div style="background:var(--sub);border:1px solid var(--line);border-radius:16px;padding:16px 20px">
-        <div style="font-size:19px;font-weight:700;color:var(--muted)">변수 덮어쓰기 예시 (editVars · JSON)</div>
-        <div class="mono" style="font-size:21px;color:var(--pstrong);margin-top:6px">{"instance_type": "t3.small", "app_volume_size": 10}</div>
-      </div>
-      <div style="display:flex;align-items:center;justify-content:space-between;padding-top:6px">
-        <span class="muted" style="font-size:20px">한 번에 한 실행만 허용 · apply 성공 시 사이트 링크 자동 출력</span>
-        <span style="padding:12px 32px;border-radius:12px;background:var(--primary);color:#FFFFFF;font-size:22px;font-weight:800">sandbox 실행 →</span>
-      </div>
-    </div>
-  </div>
-  <div class="foot"><img src="assets/floro-icon.png" alt="">3조 · Floe 데모를 코드로 배포하다<span class="rub">평가 3 · Backstage 포털 (20점)</span><b>14 / 22</b></div>
-
-  <aside class="notes"><p>팀원이 실제로 사용하는 포털 화면과 입력 양식입니다.</p><p>왼쪽 위는 `portal.ivyberyl.com`의 실제 로그인 화면이고, 왼쪽 아래는 **인증 방식 전환 결과**입니다. 초기에는 일회용 링크와 수동 계정을 썼으나, 현재는 레거시 팀원 계정을 모두 삭제하고 **GitHub ID 연동 로그인** 방식으로 전환을 완료했습니다. 따라서 팀원은 `portal.ivyberyl.com`에서 GitHub으로 로그인하기만 하면 바로 포털에 접근해 배포할 수 있습니다.</p><p>오른쪽은 PR 28번으로 최신화된 `floe-site` 템플릿 양식입니다. 이제 Terraform 코드가 이번 과제 레포인 `Floe-demo-page`에 있든 영속성 파이프라인 레포인 `infra-provisioning`에 있든, 이 포털 양식 하나에서 `plan`, `apply`, `destroy`를 똑같이 실행할 수 있습니다.</p><p>`[40초]`</p></aside>
+<section class="slide" aria-label="14 / 15">
+<h2 class="abs" style="left:108px;top:88px;width:1704px;height:110px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><span style="font-size:72px;font-weight:700;color:#14171F">일감 → PR → 검사 → 병합을 기록으로</span></h2>
+<img class="abs" src="assets/floro-icon.png" alt="" style="left:108px;top:1016px;width:28px;height:28px;">
+<div class="abs" style="left:146px;top:1012px;width:760px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#697383;font-weight:400">3조 · Floe 데모를 코드로 배포하다</span></div></div>
+<div class="abs" style="left:1012px;top:1012px;width:800px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:right;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#697383;font-weight:400">평가 7 · 가점 10점     14 / 15</span></div></div>
+<img class="abs" src="assets/jira_board.png" alt="Jira AWS2026 보드 화면 (11/25)" style="left:108px;top:236px;width:760px;">
+<div class="abs" style="left:940px;top:250px;width:872px;height:110px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:120px;color:#14171F;font-weight:700">37</span></div></div>
+<div class="abs" style="left:944px;top:366px;width:868px;height:60px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:42px;color:#354153;font-weight:400">main 커밋 · 병합한 PR 8개</span></div></div>
+<div class="abs" style="left:940px;top:480px;width:872px;height:110px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:120px;color:#2B6BF3;font-weight:700">6 / 6</span></div></div>
+<div class="abs" style="left:944px;top:596px;width:868px;height:60px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:42px;color:#354153;font-weight:400">PR마다 도는 Terraform 검사 통과</span></div></div>
+<div class="abs" style="left:940px;top:710px;width:872px;height:110px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:120px;color:#14171F;font-weight:700">15</span></div></div>
+<div class="abs" style="left:944px;top:826px;width:868px;height:60px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:42px;color:#354153;font-weight:400">Jira 작업 일감 (KAN)</span></div></div>
+<aside class="notes"><p>협업은 Jira 일감 하나가 브랜치, PR, 자동 검사, 병합으로 이어지게 했습니다. main 커밋 37개, 병합한 PR 8개이고, Terraform 검사는 여섯 번 모두 통과했습니다.</p></aside>
 </section>
 
-<!-- 15 저장소 구조와 완성도 (정직한 3단 구분) -->
-<section class="slide">
-  <div class="k">평가 4 · 개발 소스 제출 및 완성도 (origin/main @ 8096a01)</div>
-  <h2>저장소 하나에 모든 코드와 문서를 담고 상태를 정직하게 구분했다</h2>
-  <div class="term" style="left:108px;top:248px;width:680px;height:694px">
-    <div class="bar"><i></i><i></i><i></i><span>Floe-demo-page · 저장소 구조 지도</span></div>
-    <div style="padding:26px 34px;display:flex;flex-direction:column;gap:18px;font-size:22px">
-      <div style="display:flex;justify-content:space-between;border-bottom:1px solid #232A36;padding-bottom:14px"><span class="mono" style="color:#8DB0FF;font-weight:700">site/ (81 files)</span><span style="color:#D9DDE6">시연 입구 · 소개 · 연습 데모</span></div>
-      <div style="display:flex;justify-content:space-between;border-bottom:1px solid #232A36;padding-bottom:14px"><span class="mono" style="color:#8DB0FF;font-weight:700">infra/ (4 .tf)</span><span style="color:#D9DDE6">1층: S3 보관소 + CloudFront (11)</span></div>
-      <div style="display:flex;justify-content:space-between;border-bottom:1px solid #232A36;padding-bottom:14px"><span class="mono" style="color:#8DB0FF;font-weight:700">infra/platform/ (7 .tf)</span><span style="color:#D9DDE6">2층: Origin CA TLS + SSM (10)</span></div>
-      <div style="display:flex;justify-content:space-between;border-bottom:1px solid #232A36;padding-bottom:14px"><span class="mono" style="color:#8DB0FF;font-weight:700">templates/floe-site/</span><span style="color:#D9DDE6">3층: 소개 EC2+EBS+DNS (6)</span></div>
-      <div style="display:flex;justify-content:space-between;border-bottom:1px solid #232A36;padding-bottom:14px"><span class="mono" style="color:#8DB0FF;font-weight:700">infra/account/ (5 .tf)</span><span style="color:#D9DDE6">팀원 5명 IAM + $40 예산 (9)</span></div>
-      <div style="display:flex;justify-content:space-between;border-bottom:1px solid #232A36;padding-bottom:14px"><span class="mono" style="color:#7FD39B;font-weight:700">.github/workflows/</span><span style="color:#D9DDE6">terraform-check.yml (6/6 통과)</span></div>
-      <div style="display:flex;justify-content:space-between;border-bottom:1px solid #232A36;padding-bottom:14px"><span class="mono" style="color:#7FD39B;font-weight:700">scripts/</span><span style="color:#D9DDE6">serve.mjs · deploy.sh · import</span></div>
-      <div style="display:flex;justify-content:space-between"><span class="mono" style="color:#FFBE80;font-weight:700">docs/actual-structure.md</span><span style="color:#D9DDE6">PR #28 최신 실제 구조 명세</span></div>
-    </div>
-  </div>
-  <div class="abs" style="left:828px;top:248px;width:984px;height:694px;display:flex;flex-direction:column;justify-content:space-between">
-    <div class="card" style="position:static;height:218px;background:var(--okW);border-color:var(--okL);padding:24px 34px">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <span class="badge ok" style="background:#FFFFFF">라이브 운영 중 (Production Live · HTTP 200 OK)</span>
-        <span class="mono" style="font-size:20px;color:var(--okS);font-weight:700">실제 브라우저 URL 즉시 확인</span>
-      </div>
-      <div style="font-size:23px;color:var(--strong);margin-top:12px;line-height:1.52">
-        · <b>Backstage 배포 라이브 서버:</b> <span class="mono">https://floe.ivyberyl-lab.com</span> (<span class="mono">/</span> · <span class="mono">/intro/</span> · <span class="mono">/navigator/</span> · <span class="mono">/library/</span> 모두 200 OK)<br>
-        · <b>S3 + CloudFront 정적 호스팅:</b> <span class="mono">https://d2ai5qb4183u6q.cloudfront.net</span> (상시 200 OK)<br>
-        · <b>상설 셀프서비스 포털:</b> <span class="mono">https://portal.ivyberyl.com</span> (GitHub ID 연동 로그인 전환 완료)
-      </div>
-    </div>
-    <div class="card" style="position:static;height:224px;background:var(--pweak);border-color:#BFD4FF;padding:24px 34px">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <span class="badge" style="background:#FFFFFF">최종 배포(apply) &amp; 철수(destroy) 전체 사이클 성공 (PR #28)</span>
-        <span class="mono" style="font-size:20px;color:var(--pstrong);font-weight:700">2026-11-30 병합 · 검증 완료</span>
-      </div>
-      <div style="font-size:23px;color:var(--strong);margin-top:12px;line-height:1.52">
-        · <b>이중 레포 배포 지원:</b> Terraform이 <span class="mono">Floe-demo-page</span>에 있든 영속성 파이프라인 <span class="mono">infra-provisioning</span>에 있든 <span class="mono">portal.ivyberyl.com</span>에서 동일하게 3층 연속 배포 가능<br>
-        · <b>검증 완료:</b> 3개 층 연속 <b><span class="mono">plan → apply → destroy</span> 및 라이브 재배포 성공</b> · <span class="mono">terraform-check</span> 6/6 통과
-      </div>
-    </div>
-    <div class="card" style="position:static;height:208px;background:var(--surface);border-color:var(--line);padding:24px 34px">
-      <div style="display:flex;justify-content:space-between;align-items:center">
-        <span class="badge ok">개발 소스 제출(*.zip) &amp; 플로로 데모 81개 파일 100% 동기화</span>
-        <span class="mono" style="font-size:20px;color:var(--okS);font-weight:700">live vs origin/main diff 0건</span>
-      </div>
-      <div style="font-size:23px;color:var(--strong);margin-top:12px;line-height:1.52">
-        · 디자인된 플로로 데모 페이지(<span class="mono">site/</span> 81개 파일: 시연 입구 · 소개 · 내비게이터 · 서고 · 지식 은하)가 라이브 서버에 100% 무결하게 반영됨을 실측 확인 (<span class="mono">diff 0건</span>)
-      </div>
-    </div>
-  </div>
-  <div class="foot"><img src="assets/floro-icon.png" alt="">3조 · Floe 데모를 코드로 배포하다<span class="rub">평가 4 · 개발 소스 · 완성도 (20점)</span><b>15 / 22</b></div>
-
-  <aside class="notes"><p>평가 4번, 개발 소스 제출과 완성도입니다. 왼쪽 터미널은 저장소 폴더 지도이고, 오른쪽은 현재 완성도를 세 칸으로 정리한 판입니다.</p><p>첫째, **라이브 운영 중**인 것입니다. Backstage로 배포한 소개 서버 **`https://floe.ivyberyl-lab.com`**과 CloudFront 정적 호스팅 **`https://d2ai5qb4183u6q.cloudfront.net`**, 그리고 상설 포털 **`https://portal.ivyberyl.com`** 세 곳 모두 현재 HTTP 200 OK로 라이브 운영 중입니다.</p><p>둘째, **배포 및 철수 전 과정 검증 완료**입니다. PR 28번 병합과 함께 3개 층 연속 `plan → apply → destroy` 테스트와 라이브 재배포까지 모두 성공했고, `terraform-check` CI도 6회 전원 통과했습니다.</p><p>셋째, **플로로 데모 81개 파일 100% 동기화**입니다. 로컬 `site/`의 디자인된 플로로 데모 파일 81개와 실제 라이브 서버(`floe.ivyberyl-lab.com`)를 비교한 결과 차이 0건으로 100% 반영되어 있습니다.</p><p>`[40초]`</p></aside>
+<section class="slide dark" aria-label="15 / 15">
+<h2 class="abs" style="left:108px;top:88px;width:1704px;height:110px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><span style="font-size:72px;font-weight:700;color:#F4F6FA">손이 아니라 코드로, 키는 파이프라인이</span></h2>
+<img class="abs" src="assets/floro-icon.png" alt="" style="left:108px;top:1016px;width:28px;height:28px;">
+<div class="abs" style="left:146px;top:1012px;width:760px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:left;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#9AA3B2;font-weight:400">3조 · Floe 데모를 코드로 배포하다</span></div></div>
+<div class="abs" style="left:1012px;top:1012px;width:800px;height:36px;display:flex;flex-direction:column;justify-content:center;text-align:right;"><div style="line-height:1.18;white-space:pre-wrap"><span style="font-size:24px;color:#9AA3B2;font-weight:400">평가 7 · 가점 10점     15 / 15</span></div></div>
+<div class="abs" style="left:108px;top:270px;width:1380px;height:146px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#171B23;border-radius:20px;padding:22px 36px;"><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:38px;color:#9AA3B2;font-weight:400">버킷 맨 위를 통째로 맞추면 상태 파일이 지워진다</span></div><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:50px;color:#F4F6FA;font-weight:700">→  세 칸으로 나눴다</span></div></div>
+<div class="abs" style="left:108px;top:440px;width:1380px;height:146px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#171B23;border-radius:20px;padding:22px 36px;"><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:38px;color:#9AA3B2;font-weight:400">11/25 옛 워크플로가 권한에서 막혔다</span></div><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:50px;color:#F4F6FA;font-weight:700">→  러너 하나로 합쳤다 (PR #28)</span></div></div>
+<div class="abs" style="left:108px;top:610px;width:1380px;height:146px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:#171B23;border-radius:20px;padding:22px 36px;"><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:38px;color:#9AA3B2;font-weight:400">늘 켜 둔 포털 서버의 비용 · 보안 패치</span></div><div style="line-height:1.3;white-space:pre-wrap"><span style="font-size:50px;color:#F4F6FA;font-weight:700">→  상설 포털로 옮기고 뺐다</span></div></div>
+<img class="abs" src="assets/floro-happy.png" alt="웃는 물범 플로로" style="left:1560px;top:300px;width:252px;height:252px;">
+<div class="abs" style="left:108px;top:820px;width:1704px;height:120px;display:flex;flex-direction:column;justify-content:flex-start;text-align:left;"><div style="line-height:1.35;white-space:pre-wrap"><span style="font-size:60px;color:#F4F6FA;font-weight:700">들어 주셔서 감사합니다</span></div><div style="line-height:1.35;white-space:pre-wrap"><span style="font-size:44px;color:#8DB0FF;font-weight:400">질문 받겠습니다</span></div></div>
+<aside class="notes"><p>배운 점은 하나입니다. 반복해서 만들고 지울 인프라는 손이 아니라 코드로, 키는 사람이 아니라 파이프라인이 다루게 해야 합니다. 들어 주셔서 감사합니다. 질문 받겠습니다.</p></aside>
 </section>
 
-<!-- 16 시연 1 — 공개 주소 3화면 & 현장 라이브 시연 시나리오 -->
-<section class="slide">
-  <div class="k">평가 5 · 기능 설명 및 시연 ① (floe.ivyberyl-lab.com 실제 라이브 데모 시연)</div>
-  <h2>시연 1 — Backstage로 배포한 실제 라이브 데모 페이지 세 화면</h2>
-  <div class="card" style="left:108px;right:108px;top:228px;height:78px;background:var(--okW);border-color:var(--okL);padding:0 32px;display:flex;align-items:center;justify-content:space-between">
-    <span class="mono" style="font-size:28px;font-weight:800;color:var(--okS)">https://floe.ivyberyl-lab.com &nbsp;·&nbsp; https://d2ai5qb4183u6q.cloudfront.net</span>
-    <span style="font-size:21px;font-weight:700;color:var(--okS)">LIVE 200 OK · EC2+EBS &amp; CloudFront+S3 81개 파일</span>
-  </div>
-  <div class="c3" style="top:334px;height:476px">
-    <div class="win-card" style="padding:0">
-      <div class="wbar"><i></i><i></i><i></i><span>floe.ivyberyl-lab.com/ · 시연 입구</span></div>
-      <div style="flex:1;overflow:hidden;background:var(--sub)"><img src="assets/root.png" alt="시연 입구 화면" style="width:100%;height:100%;object-fit:cover;object-position:top center"></div>
-      <div style="padding:16px 22px;border-top:1px solid var(--line)"><b style="font-size:24px;color:var(--strong)">1. 시연 입구 (<span class="mono">/</span>)</b><div class="muted" style="font-size:20px;margin-top:4px">3분 시연 시작 · 소개 페이지 갈래길</div></div>
-    </div>
-    <div class="win-card" style="padding:0">
-      <div class="wbar"><i></i><i></i><i></i><span>floe.ivyberyl-lab.com/intro/ · 소개</span></div>
-      <div style="flex:1;overflow:hidden;background:var(--sub)"><img src="assets/intro_full.png" alt="소개 페이지 화면" style="width:100%;height:100%;object-fit:cover;object-position:top center"></div>
-      <div style="padding:16px 22px;border-top:1px solid var(--line)"><b style="font-size:24px;color:var(--strong)">2. 소개 페이지 (<span class="mono">/intro/</span>)</b><div class="muted" style="font-size:20px;margin-top:4px">길잡이 물범 플로로와 핵심 기능 안내</div></div>
-    </div>
-    <div class="win-card" style="padding:0">
-      <div class="wbar"><i></i><i></i><i></i><span>floe.ivyberyl-lab.com/navigator/ · 데모</span></div>
-      <div style="flex:1;overflow:hidden;background:var(--sub)"><img src="assets/navigator.png" alt="연습 데모 화면" style="width:100%;height:100%;object-fit:cover;object-position:top center"></div>
-      <div style="padding:16px 22px;border-top:1px solid var(--line)"><b style="font-size:24px;color:var(--strong)">3. 플로로 데모 (<span class="mono">/navigator/</span>)</b><div class="muted" style="font-size:20px;margin-top:4px">퀘스트 · 플로로 섬 펼치기 · 서고 · 지식 은하</div></div>
-    </div>
-  </div>
-  <div class="c4" style="top:838px;height:106px">
-    <div style="padding:18px 20px;display:flex;align-items:center;gap:12px;background:var(--surface)"><span class="badge">시연 ①</span><b style="font-size:21px;color:var(--strong)">포털 GitHub 로그인</b></div>
-    <div style="padding:18px 20px;display:flex;align-items:center;gap:12px;background:var(--surface)"><span class="badge ok">시연 ②</span><b style="font-size:21px;color:var(--strong)">floe.ivyberyl-lab.com</b></div>
-    <div style="padding:18px 20px;display:flex;align-items:center;gap:12px;background:var(--surface)"><span class="badge ok">시연 ③</span><b style="font-size:21px;color:var(--strong)">플로로 내비게이터 체험</b></div>
-    <div style="padding:18px 20px;display:flex;align-items:center;gap:12px;background:var(--surface)"><span class="badge">시연 ④</span><b style="font-size:21px;color:var(--strong)">PR #28 · Jira 이력</b></div>
-  </div>
-  <div class="foot"><img src="assets/floro-icon.png" alt="">3조 · Floe 데모를 코드로 배포하다<span class="rub">평가 5 · 공개 주소 시연 (25점)</span><b>16 / 22</b></div>
-
-  <aside class="notes"><p>이제 라이브 시연을 보여 드리겠습니다.</p><p>저희가 Backstage 셀프서비스 포털로 실제 배포해 현재 라이브 상태인 **`https://floe.ivyberyl-lab.com`** (그리고 CloudFront 주소 `https://d2ai5qb4183u6q.cloudfront.net`)의 세 화면입니다.</p><p>첫 화면은 시연 입구(`/`), 두 번째는 길잡이 물범 플로로가 등장하는 소개 페이지(`/intro/`), 세 번째는 직접 디자인하고 구현한 플로로 내비게이터 데모(`/navigator/`)입니다.</p><p>**【현장 라이브 시연 순서 — 3분】**</p><p>1. **`https://portal.ivyberyl.com` 접속:** GitHub ID 연동 로그인으로 포털 진입 → `floe-site` / `floe-sandbox` 템플릿 및 배포 성공 이력 확인</p><p>2. **`https://floe.ivyberyl-lab.com` 접속:** 시연 입구(`/`) → 소개 페이지(`/intro/`) 스크롤</p><p>3. **플로로 내비게이터(`/navigator/`) 시연:** 오른쪽 플로로 `[섬 펼치기]` 클릭 → 1~4단계 퀘스트 카드와 흐름도, 상단 `[책]`(지식 서고 · 지식 은하) 탭 전환 시연</p><p>4. **GitHub PR #28 & Jira 보드 확인:** `Floe-demo-page`의 3계층 Terraform 코드와 Jira KAN 보드 연결 확인</p><p>`[3분 — 라이브 시연 포함]`</p></aside>
-</section>
-
-<!-- 17 시연 2 — 포털 프로비저닝 파이프라인 & 실측 실행 로그 -->
-<section class="slide">
-  <div class="k">평가 5 · 기능 설명 및 시연 ② (Backstage 라이브 배포 · apply &amp; destroy 성공 기록)</div>
-  <h2>시연 2 — GitHub 로그인부터 라이브 배포 · 철수 검증까지</h2>
-  <div class="card" style="left:108px;top:246px;width:780px;height:698px;display:flex;flex-direction:column;justify-content:space-between">
-    <div>
-      <div class="num">LIVE DEMO SCENARIO · 내일(12/1) 현장 시연 &amp; 프로비저닝 흐름</div>
-      <div class="h3">포털에서 라이브 서버를 배포·검증한 순서</div>
-      <div style="margin-top:24px;display:flex;flex-direction:column;gap:16px">
-        <div style="padding:16px 22px;border-radius:16px;background:var(--sub);border:1px solid var(--line);display:flex;align-items:center;gap:18px">
-          <span class="badge">01</span>
-          <div><b style="font-size:23px;color:var(--strong)">portal.ivyberyl.com GitHub ID 로그인</b><div class="muted" style="font-size:19px">레거시 계정 없이 GitHub 로그인만으로 카탈로그 · 템플릿 즉시 진입</div></div>
-        </div>
-        <div style="padding:16px 22px;border-radius:16px;background:var(--sub);border:1px solid var(--line);display:flex;align-items:center;gap:18px">
-          <span class="badge">02</span>
-          <div><b style="font-size:23px;color:var(--strong)">템플릿(<span class="mono">floe-site</span> / <span class="mono">floe-sandbox</span>) <span class="mono">plan</span> 실행</b><div class="muted" style="font-size:19px"><span class="mono">Floe-demo-page</span> 및 <span class="mono">infra-provisioning</span> 3개 층 생성 계획 확인</div></div>
-        </div>
-        <div style="padding:16px 22px;border-radius:16px;background:var(--okW);border:1px solid var(--okL);display:flex;align-items:center;gap:18px">
-          <span class="badge ok">03</span>
-          <div><b style="font-size:23px;color:var(--okS)"><span class="mono">apply</span> 실행 → <span class="mono">floe.ivyberyl-lab.com</span> 라이브 개통!</b><div style="font-size:19px;color:var(--okS)">Origin CA 발급 → EC2+EBS 생성 → DNS 등록 → S3 <span class="mono">site-pull</span> 성공</div></div>
-        </div>
-        <div style="padding:16px 22px;border-radius:16px;background:var(--okW);border:1px solid var(--okL);display:flex;align-items:center;gap:18px">
-          <span class="badge ok">04</span>
-          <div><b style="font-size:23px;color:var(--okS)">플로로 데모 81개 화면 라이브 시연 (HTTP 200 OK)</b><div style="font-size:19px;color:var(--okS)">시연 입구(<span class="mono">/</span>) · 소개(<span class="mono">/intro/</span>) · 내비게이터(<span class="mono">/navigator/</span>) 실시간 시연</div></div>
-        </div>
-        <div style="padding:16px 22px;border-radius:16px;background:var(--pweak);border:1px solid #BFD4FF;display:flex;align-items:center;gap:18px">
-          <span class="badge">05</span>
-          <div><b style="font-size:23px;color:var(--pstrong)">철수(<span class="mono">destroy</span> + <span class="mono">run_number</span>) 테스트까지 완주</b><div style="font-size:19px;color:var(--pstrong)">인증서 폐기(revoke) 및 자원 일괄 철수 후 라이브 재배포까지 검증 완료</div></div>
-        </div>
-      </div>
-    </div>
-    <div class="muted" style="font-size:19px">※ 현재 <b style="color:var(--strong)">https://floe.ivyberyl-lab.com</b>은 영속성 파이프라인을 통해 실제 라이브 구동 중</div>
-  </div>
-  <div class="term" style="left:928px;top:246px;width:884px;height:698px">
-    <div class="bar"><i></i><i></i><i></i><span>실제 프로비저닝 검증 타임라인 (11/17 → 11/25 → 11/30 라이브 개통)</span></div>
-    <div style="padding:26px 34px;display:flex;flex-direction:column;gap:22px;font:21px/1.55 var(--mono)">
-      <div style="border-bottom:1px solid #232A36;padding-bottom:18px">
-        <div style="color:#8DB0FF;font-weight:700">[1단계 · 2026-11-17] SSM floe-demo-terraform plan 검증</div>
-        <div style="color:#7FD39B;margin-top:6px">+ aws_instance.site &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;+ aws_ebs_volume.app (gp3 8GB)<br>+ aws_volume_attachment.app + aws_eip.site + aws_security_group.site</div>
-        <div style="color:#D9DDE6;margin-top:4px">→ Plan: <b>5 to add, 0 to change, 0 to destroy</b> (오류 0건)</div>
-      </div>
-      <div style="border-bottom:1px solid #232A36;padding-bottom:18px">
-        <div style="color:#FFBE80;font-weight:700">[2단계 · 2026-11-25] 구 provision.yml 첫 실행 (11/25 워크플로 실행)</div>
-        <div style="color:#D9DDE6;margin-top:6px">✓ 입력 정규식 검증 &amp; terraform fmt -check · validate 통과<br><span style="color:#FFBE80">✗ configure-aws-credentials: sts:AssumeRoleWithWebIdentity 거부</span></div>
-        <div style="color:#9AA3B2;margin-top:4px">→ 별도 포털 EC2 + 저장소 개별 OIDC 대신 상설 포털 러너로 통합 결정</div>
-      </div>
-      <div>
-        <div style="color:#7FD39B;font-weight:700">[3단계 · 2026-11-30 PR #28] 라이브 배포 &amp; 철수(destroy) 최종 성공!</div>
-        <div style="color:#7FD39B;margin-top:6px">✓ portal.ivyberyl.com &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ GitHub ID 연동 로그인 전환 완료<br>✓ 3층 연속 apply &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;→ <b>https://floe.ivyberyl-lab.com LIVE (200 OK)</b><br>✓ S3 sync + SSM site-pull &nbsp;&nbsp;→ 플로로 데모 81개 파일 100% 반영<br>✓ Lifecycle Verification &nbsp;&nbsp;&nbsp;→ <b>plan · apply · destroy 전 과정 테스트 성공</b></div>
-      </div>
-    </div>
-  </div>
-  <div class="foot"><img src="assets/floro-icon.png" alt="">3조 · Floe 데모를 코드로 배포하다<span class="rub">평가 5 · 파이프라인 시연 (25점)</span><b>17 / 22</b></div>
-
-  <aside class="notes"><p>두 번째 시연 장표는 포털에서 라이브 서버가 만들어지고 철수되기까지의 실제 검증 기록입니다.</p><p>왼쪽 다섯 단계처럼 ① `portal.ivyberyl.com`에 GitHub ID로 로그인해, ② 템플릿 `plan`으로 3개 층 계획을 본 뒤, ③ `apply`를 실행해 `https://floe.ivyberyl-lab.com`을 라이브로 개통하고, ④ S3 `site-pull`로 플로로 데모 81개 파일을 반영했으며, ⑤ `destroy`와 `run_number`로 인증서 폐기 및 자원 일괄 철수 테스트까지 마친 뒤 현재 다시 라이브로 띄워 두었습니다.</p><p>오른쪽 터미널은 11월 17일 첫 `plan` 성공, 11월 25일 구 워크플로 OIDC 거부 분석을 거쳐, 11월 30일 마침내 상설 포털과 3층 러너로 **`floe.ivyberyl-lab.com` 라이브 배포와 `apply · destroy` 전 과정을 완주한 기록**입니다.</p><p>`[2분 — 실행 기록 설명 및 포털 화면 시연 포함]`</p></aside>
-</section>
-
-<!-- 18 팀원 5명 역할 분담 -->
-<section class="slide">
-  <div class="k">평가 6 · 팀별 역할 (업무 배분 및 참여도 · 5명 전원)</div>
-  <h2>다섯 명이 인프라 · 포털 · 데모 · 문서를 나눠 맡았다</h2>
-  <div class="tbl-wrap" style="top:234px">
-    <table class="ptbl">
-      <colgroup><col style="width:13%"><col style="width:25%"><col style="width:26%"><col style="width:36%"></colgroup>
-      <thead><tr><th>이름</th><th>담당 역할</th><th>Jira 담당 일감 (KAN)</th><th>실제 수행 내역 및 핵심 산출물</th></tr></thead>
-      <tbody>
-        <tr><td class="b">이재엽</td><td><b>PM · 발표 · AWS 기반 구축</b></td><td class="mono" style="font-size:21px;color:var(--primary);font-weight:700">KAN-2 · 6 · 7 · 8 · 15 · 17 · 19 (7건)</td><td>AWS 3묶음(<span class="mono">infra·platform·account</span>) 첫 apply(11/17) · S3+CloudFront 개통 · Jira/GitHub 연동 · 운영 문서 및 발표 자료 총괄</td></tr>
-        <tr><td class="b">송해광</td><td><b>배포 파이프라인 · Terraform · Backstage</b></td><td class="mono" style="font-size:21px;color:var(--primary);font-weight:700">KAN-5 · 9 · 10 · 11 · 12 · 18 · 20~26 (13건)</td><td>상설 Backstage(<span class="mono">portal.ivyberyl.com</span>) + Authentik SSO 개통(11/20) · <b>PR #28 3층 프로비저닝(<span class="mono">sandbox.yml</span> · <span class="mono">tls.tf</span> · DNS) 완성 및 검증</b></td></tr>
-        <tr><td class="b">오성준</td><td><b>실제 인프라 배포 · 온보딩 설계</b></td><td class="mono" style="font-size:21px;color:var(--primary);font-weight:700">KAN-1 · 14 (2건)</td><td>앱 및 포털 온보딩 흐름 정리 · 데모 온보딩 화면(<span class="mono">site/navigator/</span>) 구성 및 배포 검증 참여</td></tr>
-        <tr><td class="b">김주경</td><td><b>데모 페이지 · 발표 대본</b></td><td class="mono" style="font-size:21px;color:var(--primary);font-weight:700">KAN-16 (1건)</td><td>웹 연습 모드 내비게이터 데모 페이지 검수 · 발표 대본 시나리오 및 질의응답 정리</td></tr>
-        <tr><td class="b">박민혁</td><td><b>소개 · 랜딩 페이지</b></td><td class="mono" style="font-size:21px;color:var(--primary);font-weight:700">KAN-4 · 13 (2건)</td><td>Floe 소개 페이지(<span class="mono">site/intro/</span>) 및 시연 입구 랜딩 화면(<span class="mono">site/index.html</span>) 구성·반응형 점검</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="card" style="left:108px;right:108px;top:838px;height:106px;padding:0 36px;display:flex;align-items:center;justify-content:space-between">
-    <div style="font-size:24px;color:var(--strong)"><b>역할 관리 원칙:</b> 모든 일감의 담당자·마감·상태는 <b>Jira 보드(KAN)</b>가 단일 원천이며, <b>GitHub 이슈 #20([전체 지도])</b>이 5명의 작업을 양방향으로 비춘다</div>
-    <span class="badge ok">총 25개 Jira 티켓 100% 배정</span>
-  </div>
-  <div class="foot"><img src="assets/floro-icon.png" alt="">3조 · Floe 데모를 코드로 배포하다<span class="rub">평가 6 · 팀별 역할 (10점)</span><b>18 / 22</b></div>
-
-  <aside class="notes"><p>평가 6번, 팀원 다섯 명의 역할 분담입니다.</p><p>저는 PM과 발표, 그리고 AWS 기반 3묶음 최초 적용과 Jira·GitHub 연동, 문서를 맡아 7개 티켓을 수행했습니다.</p><p>송해광 님은 배포 파이프라인과 Terraform, Backstage 포털을 맡아 가장 많은 13개 티켓을 담당했고, 상설 포털 개통부터 PR 28번 3층 자동 프로비저닝까지 핵심 인프라를 완성했습니다.</p><p>오성준 님은 온보딩 설계와 데모 온보딩 페이지를, 김주경 님은 데모 페이지 검수와 발표 대본을, 박민혁 님은 소개 및 랜딩 페이지를 맡았습니다. 다섯 명의 모든 작업은 GitHub 이슈 20번 전체 지도에 투명하게 연결되어 있습니다.</p><p>`[40초]`</p></aside>
-</section>
-
-<!-- 19 실제 Jira 보드 캡처 및 티켓 현황 -->
-<section class="slide">
-  <div class="k">평가 7 · 가점 (실제 Jira KAN 보드 및 담당자별 분포)</div>
-  <h2>모든 할 일은 Jira 보드 하나에서 출발해 코드로 이어진다</h2>
-  <div class="win-card abs" style="left:108px;top:244px;width:780px;height:700px">
-    <div class="wbar"><i></i><i></i><i></i><span>Jira AWS2026 (KAN) 보드 실제 캡처 (개인정보 제외)</span></div>
-    <div style="flex:1;background:#FFFFFF;display:grid;place-items:center;padding:10px;overflow:hidden">
-      <img src="assets/jira_board.png" alt="Jira KAN 보드 실제 캡처 화면" style="max-width:100%;max-height:620px;object-fit:contain">
-    </div>
-  </div>
-  <div class="card" style="left:928px;top:244px;width:884px;height:700px;display:flex;flex-direction:column;justify-content:space-between">
-    <div>
-      <div class="num">JIRA METRICS · 총 25개 일감 (에픽 10 + 작업 15)</div>
-      <div class="h3">보드 상태별 현황 및 팀원별 담당 일감</div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:22px">
-        <div style="background:var(--sub);border:1px solid var(--line);border-radius:18px;padding:18px;text-align:center"><div style="font-size:48px;font-weight:800;color:var(--strong)">5</div><div class="muted" style="font-size:20px;font-weight:700;margin-top:4px">해야 할 일</div></div>
-        <div style="background:var(--pweak);border:1px solid #BFD4FF;border-radius:18px;padding:18px;text-align:center"><div style="font-size:48px;font-weight:800;color:var(--pstrong)">2</div><div style="font-size:20px;font-weight:700;color:var(--pstrong);margin-top:4px">진행 중</div></div>
-        <div style="background:var(--warnW);border:1px solid var(--warnL);border-radius:18px;padding:18px;text-align:center"><div style="font-size:48px;font-weight:800;color:var(--warnS)">1</div><div style="font-size:20px;font-weight:700;color:var(--warnS);margin-top:4px">검토 중</div></div>
-        <div style="background:var(--okW);border:1px solid var(--okL);border-radius:18px;padding:18px;text-align:center"><div style="font-size:48px;font-weight:800;color:var(--okS)">7</div><div style="font-size:20px;font-weight:700;color:var(--okS);margin-top:4px">작업 완료</div></div>
-      </div>
-      <div class="muted" style="font-size:19px;margin-top:10px">※ 보드 위 작업 15개 기준 (에픽 10개 포함 시 전체 완료 8 · 진행/검토 6 · 할 일 11, PR #28로 KAN-9~12·22~26 핵심 구현 완료)</div>
-    </div>
-    <div style="margin-top:16px;border-top:1px solid var(--line);padding-top:20px">
-      <div style="font-size:23px;font-weight:800;color:var(--strong);margin-bottom:16px">담당자별 티켓 분포 (총 25건 · 내림차순)</div>
-      <div style="display:flex;flex-direction:column;gap:14px">
-        <div style="display:grid;grid-template-columns:110px 1fr 70px;align-items:center;gap:16px"><b style="font-size:23px;color:var(--strong)">송해광</b><div style="height:32px;background:var(--sub);border-radius:8px;overflow:hidden"><div style="width:100%;height:100%;background:var(--primary);border-radius:8px"></div></div><b class="mono" style="font-size:24px;color:var(--primary);text-align:right">13건</b></div>
-        <div style="display:grid;grid-template-columns:110px 1fr 70px;align-items:center;gap:16px"><b style="font-size:23px;color:var(--strong)">이재엽</b><div style="height:32px;background:var(--sub);border-radius:8px;overflow:hidden"><div style="width:54%;height:100%;background:var(--primary);border-radius:8px"></div></div><b class="mono" style="font-size:24px;color:var(--primary);text-align:right">7건</b></div>
-        <div style="display:grid;grid-template-columns:110px 1fr 70px;align-items:center;gap:16px"><b style="font-size:23px;color:var(--strong)">박민혁</b><div style="height:32px;background:var(--sub);border-radius:8px;overflow:hidden"><div style="width:16%;height:100%;background:#354153;border-radius:8px"></div></div><b class="mono" style="font-size:24px;color:var(--strong);text-align:right">2건</b></div>
-        <div style="display:grid;grid-template-columns:110px 1fr 70px;align-items:center;gap:16px"><b style="font-size:23px;color:var(--strong)">오성준</b><div style="height:32px;background:var(--sub);border-radius:8px;overflow:hidden"><div style="width:16%;height:100%;background:#354153;border-radius:8px"></div></div><b class="mono" style="font-size:24px;color:var(--strong);text-align:right">2건</b></div>
-        <div style="display:grid;grid-template-columns:110px 1fr 70px;align-items:center;gap:16px"><b style="font-size:23px;color:var(--strong)">김주경</b><div style="height:32px;background:var(--sub);border-radius:8px;overflow:hidden"><div style="width:8%;height:100%;background:#354153;border-radius:8px"></div></div><b class="mono" style="font-size:24px;color:var(--strong);text-align:right">1건</b></div>
-      </div>
-    </div>
-  </div>
-  <div class="foot"><img src="assets/floro-icon.png" alt="">3조 · Floe 데모를 코드로 배포하다<span class="rub">평가 7 · 가점 · Jira 보드 (10점)</span><b>19 / 22</b></div>
-
-  <aside class="notes"><p>평가 7번 가점 항목인 Jira 협업 증빙입니다. 왼쪽은 실제 저희 팀의 Jira `AWS2026 (KAN)` 보드 캡처입니다.</p><p>전체 일감은 에픽 10개와 작업 15개를 합쳐 총 25개이며, 보드 위 작업 15개는 해야 할 일 5, 진행 중 2, 검토 중 1, 완료 7개로 관리되었고 PR 28번 병합으로 인프라 프로비저닝 티켓들의 핵심 구현이 모두 마무리되었습니다.</p><p>오른쪽 아래 수평 막대그래프는 담당자별 티켓 분포로, 인프라와 포털 작업이 집중된 송해광 님이 13건, 제가 7건, 박민혁·오성준 님이 각 2건, 김주경 님이 1건을 맡았습니다.</p><p>`[35초]`</p></aside>
-</section>
-
-<!-- 20 Jira → 브랜치 → PR → CI → 병합 협업 흐름 -->
-<section class="slide">
-  <div class="k">평가 7 · 가점 (Jira ↔ GitHub ↔ CI/CD 8단계 협업 파이프라인)</div>
-  <h2>Jira 티켓 하나가 브랜치 · PR · 자동 검사를 거쳐 배포되는 길</h2>
-  <img class="abs" src="assets/jira_flow_v3.png" alt="Jira 8단계 협업 파이프라인 다이어그램" style="left:108px;top:242px;width:1704px">
-  <div class="card" style="left:108px;right:108px;top:712px;height:228px;padding:26px 36px;display:grid;grid-template-columns:1fr 1fr;gap:32px">
-    <div style="border-right:1px solid var(--line);padding-right:28px">
-      <span class="badge">실제 추적 사례 1 · KAN-10 포털 호스트네임 통일</span>
-      <div style="font-size:25px;font-weight:800;color:var(--strong);margin-top:12px">브랜치 <span class="mono" style="color:var(--primary)">KAN-10-portal-hostname</span> → PR #24</div>
-      <div class="muted" style="font-size:21px;margin-top:6px;line-height:1.45">문서 · Terraform 변수 · Backstage 설정의 <span class="mono">potal</span> 오타를 <span class="mono">portal.ivyberyl.com</span>으로 일괄 교정 → <span class="mono">terraform-check</span> 2회 통과 후 병합(11/18)</div>
-    </div>
-    <div>
-      <span class="badge ok">실제 추적 사례 2 · PR #28 인프라 및 템플릿 구조 최신화</span>
-      <div style="font-size:25px;font-weight:800;color:var(--strong);margin-top:12px">브랜치 <span class="mono" style="color:var(--okS)">ivyberyl-portal-template</span> → PR #28 (<span class="mono">8096a01</span>)</div>
-      <div class="muted" style="font-size:21px;margin-top:6px;line-height:1.45">기여자 <span class="mono">IvyBeryl</span>(송해광) &amp; <span class="mono">mylee10243</span> → 31개 파일(+351 / -920) 정리 → <span class="mono">terraform-check</span> 통과 및 3층 <span class="mono">plan·apply·destroy</span> 검증 후 11/30 병합</div>
-    </div>
-  </div>
-  <div class="foot"><img src="assets/floro-icon.png" alt="">3조 · Floe 데모를 코드로 배포하다<span class="rub">평가 7 · 가점 · Jira 협업 흐름 (10점)</span><b>20 / 22</b></div>
-
-  <aside class="notes"><p>저희가 Jira 티켓 하나를 코드로 배포하기까지 지킨 8단계 순환 흐름입니다.</p><p>① Jira에 `KAN-*` 일감을 등록하고, ② 같은 제목의 GitHub 거울 이슈를 만든 뒤, ③ `KAN-번호`가 붙은 브랜치를 파고, ④ PR을 올리면, ⑤ `terraform-check` 자동 검사가 돌고, ⑥ 리뷰 후 병합하면 이슈가 닫히며, ⑦ 양방향 링크로 추적되고, ⑧ 포털 배포 또는 배포 로그 기록으로 마무리됩니다.</p><p>아래 두 가지 실제 사례처럼, `KAN-10` 포털 주소 오타 수정(PR #24)과 이번 `PR #28` 인프라 및 템플릿 구조 최신화(+351 / -920줄) 모두 이 파이프라인과 CI 검사를 거쳐 안전하게 `main`에 합쳐졌습니다.</p><p>`[40초]`</p></aside>
-</section>
-
-<!-- 21 숫자로 본 GitHub & CI/CD 실측 (11/10 ~ 11/30 PR #28 반영) -->
-<section class="slide">
-  <div class="k">평가 7 · 가점 (GitHub · CI/CD 실측 데이터 · 2026-11-30 origin/main 8096a01 기준)</div>
-  <h2>모든 커밋과 PR, CI 실행 횟수를 최신 main에서 직접 다시 셌다</h2>
-  <div class="card" style="left:108px;top:248px;width:940px;height:694px;display:flex;flex-direction:column;justify-content:space-between">
-    <div>
-      <div class="num">GITHUB REPOSITORY STATS · 2026.11.10 ~ 11.30</div>
-      <div class="h3">저장소 실측 지표 (Floe-demo-page)</div>
-      <div style="margin-top:30px;display:flex;flex-direction:column;gap:26px">
-        <div>
-          <div style="display:flex;justify-content:space-between;font-size:25px;font-weight:800;color:var(--strong);margin-bottom:8px"><span>main 총 커밋 수 (일반 29 + 병합 8)</span><span class="mono" style="color:var(--primary)">37 commits</span></div>
-          <div style="height:34px;background:var(--sub);border-radius:10px;overflow:hidden"><div style="width:100%;height:100%;background:var(--primary);border-radius:10px"></div></div>
-        </div>
-        <div>
-          <div style="display:flex;justify-content:space-between;font-size:25px;font-weight:800;color:var(--strong);margin-bottom:8px"><span>Terraform 정의 리소스 (.tf 20개 · data 15개)</span><span class="mono" style="color:var(--primary)">36 resources</span></div>
-          <div style="height:34px;background:var(--sub);border-radius:10px;overflow:hidden"><div style="width:97%;height:100%;background:var(--primary);border-radius:10px"></div></div>
-        </div>
-        <div>
-          <div style="display:flex;justify-content:space-between;font-size:25px;font-weight:800;color:var(--strong);margin-bottom:8px"><span>GitHub 이슈 (KAN 거울 이슈 · 닫힘 6 / 열림 14)</span><span class="mono" style="color:var(--strong)">20 issues</span></div>
-          <div style="height:34px;background:var(--sub);border-radius:10px;overflow:hidden"><div style="width:54%;height:100%;background:#354153;border-radius:10px"></div></div>
-        </div>
-        <div>
-          <div style="display:flex;justify-content:space-between;font-size:25px;font-weight:800;color:var(--strong);margin-bottom:8px"><span>병합 완료된 Pull Requests (#1, #22~#28)</span><span class="mono" style="color:var(--okS)">8 merged PRs</span></div>
-          <div style="height:34px;background:var(--sub);border-radius:10px;overflow:hidden"><div style="width:32%;height:100%;background:var(--okS);border-radius:10px"></div></div>
-        </div>
-        <div>
-          <div style="display:flex;justify-content:space-between;font-size:25px;font-weight:800;color:var(--strong);margin-bottom:8px"><span>GitHub Actions 실행 (terraform-check 6/6 성공)</span><span class="mono" style="color:var(--okS)">7 runs (6 pass)</span></div>
-          <div style="height:34px;background:var(--sub);border-radius:10px;overflow:hidden"><div style="width:28%;height:100%;background:var(--okS);border-radius:10px"></div></div>
-        </div>
-      </div>
-    </div>
-    <div class="muted" style="font-size:20px">※ 전체 브랜치 기여자(<span class="mono">git shortlog -sn --all</span>): 이재엽(gamercross) 33 · mylee10243 8 · IvyBeryl(송해광) 1</div>
-  </div>
-  <div class="abs" style="left:1084px;top:248px;width:728px;height:694px;display:flex;flex-direction:column;justify-content:space-between">
-    <div class="card" style="position:static;height:214px;background:var(--okW);border-color:var(--okL);padding:26px 32px">
-      <div class="mono" style="font-size:21px;font-weight:700;color:var(--okS)">CI VERIFICATION · terraform-check.yml</div>
-      <div style="font-size:38px;font-weight:800;color:var(--strong);margin-top:8px">6회 중 6회 전원 통과 (100%)</div>
-      <div style="font-size:21px;color:var(--text);margin-top:8px;line-height:1.45">11/17(2회) · 11/18(2회) · 11/29(PR #28) · 11/30(main 병합)까지 모든 Terraform 변경에서 <span class="mono">fmt</span> · <span class="mono">validate</span> · <span class="mono">actionlint</span> 통과</div>
-    </div>
-    <div class="card" style="position:static;height:218px;background:var(--pweak);border-color:#BFD4FF;padding:26px 32px">
-      <div class="mono" style="font-size:21px;font-weight:700;color:var(--pstrong)">PR #28 MERGED · 2026-11-30 11:34 KST</div>
-      <div style="font-size:34px;font-weight:800;color:var(--strong);margin-top:8px">31개 파일 정리 (+351 / -920 줄)</div>
-      <div style="font-size:21px;color:var(--text);margin-top:8px;line-height:1.45">불필요해진 포털 EC2·구 워크플로 920줄을 덜어내고, <span class="mono">infra-provisioning</span> 3층 배포와 <span class="mono">tls.tf</span>·DNS 자동화를 깔끔하게 완성</div>
-    </div>
-    <div class="card" style="position:static;height:214px;background:var(--surface);border-color:var(--line);padding:26px 32px">
-      <div class="mono" style="font-size:21px;font-weight:700;color:var(--primary)">TRACEABILITY · 브랜치 &amp; PR 규율</div>
-      <div style="font-size:34px;font-weight:800;color:var(--strong);margin-top:8px">병합된 PR 8개 모두 리뷰·검증 통과</div>
-      <div style="font-size:21px;color:var(--text);margin-top:8px;line-height:1.45"><span class="mono">KAN-2</span>(#22) · <span class="mono">KAN-21</span>(#23,#25) · <span class="mono">KAN-10</span>(#24) · <span class="mono">KAN-15</span>(#26,#27) · <span class="mono">PR #28</span>까지 코드와 문서가 1:1로 대응</div>
-    </div>
-  </div>
-  <div class="foot"><img src="assets/floro-icon.png" alt="">3조 · Floe 데모를 코드로 배포하다<span class="rub">평가 7 · 가점 · GitHub · CI/CD (10점)</span><b>21 / 22</b></div>
-
-  <aside class="notes"><p>오늘 최신 `origin/main` 커밋(`8096a01`)에서 직접 다시 센 실측 숫자입니다.</p><p>11월 10일부터 11월 30일까지 `main` 브랜치 총 커밋은 **37개**(일반 커밋 29개, 병합 커밋 8개)이고, Terraform 설계도는 **20개 `.tf` 파일에 36개 리소스(데이터 소스 15개 별도)**입니다. GitHub 이슈는 **20개**, 병합 완료된 PR은 **#1번과 #22번부터 #28번까지 총 8개**이며, `terraform-check` 자동 검사는 **6회 실행 중 6회 모두 100% 통과**했습니다.</p><p>`[30초]`</p></aside>
-</section>
-
-<!-- 22 트러블슈팅 · 교훈 · Q&A (Dark Closing) -->
-<section class="slide dark" style="background-image:url(assets/bg_dark.png)">
-  <div class="k">평가 7 · 트러블슈팅과 교훈 · Q&amp;A</div>
-  <h2>네 번의 문제를 코드로 풀며, 진짜 자동화로 진화했다</h2>
-  <div class="abs" style="left:108px;right:108px;top:242px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px">
-    <div style="background:var(--dsurface);border:1px solid var(--dline);border-radius:22px;padding:26px 26px;height:368px">
-      <div class="mono" style="font-size:20px;font-weight:700;color:#FFBE80">ISSUE 01 · S3 덮어쓰기 위험</div>
-      <div style="font-size:28px;font-weight:800;color:var(--dstrong);margin-top:10px;line-height:1.25">버킷 루트 sync가 상태 파일을 지울 뻔함</div>
-      <div style="font-size:21px;color:var(--dmuted);margin-top:14px;line-height:1.5"><b style="color:#7FD39B">해결:</b> 버킷을 <span class="mono">site/</span> · <span class="mono">bundles/</span> · <span class="mono">state/</span> 세 칸으로 분리하고 CloudFront OAC는 <span class="mono">site/</span>만 읽게 격리 (PR #22)</div>
-    </div>
-    <div style="background:var(--dsurface);border:1px solid var(--dline);border-radius:22px;padding:26px 26px;height:368px">
-      <div class="mono" style="font-size:20px;font-weight:700;color:#FFBE80">ISSUE 02 · 설정값 파편화</div>
-      <div style="font-size:28px;font-weight:800;color:var(--dstrong);margin-top:10px;line-height:1.25">포털 주소 오타(potal)가 여러 파일에 산재</div>
-      <div style="font-size:21px;color:var(--dmuted);margin-top:14px;line-height:1.5"><b style="color:#7FD39B">해결:</b> <span class="mono">KAN-10</span> 브랜치(PR #24)로 문서·변수·설정을 한 번에 교정하고 CI 2회 통과 후 병합</div>
-    </div>
-    <div style="background:var(--dsurface);border:1px solid var(--dline);border-radius:22px;padding:26px 26px;height:368px">
-      <div class="mono" style="font-size:20px;font-weight:700;color:var(--dpstrong)">ISSUE 03 · 11/25 OIDC 거부</div>
-      <div style="font-size:28px;font-weight:800;color:var(--dstrong);margin-top:10px;line-height:1.25">개별 provision 워크플로 역할 위임 실패</div>
-      <div style="font-size:21px;color:var(--dmuted);margin-top:14px;line-height:1.5"><b style="color:#7FD39B">해결 (PR #28):</b> 상설 포털과 <span class="mono">infra-provisioning</span> 러너(<span class="mono">sandbox.yml</span>)로 통합해 3층 <span class="mono">plan·apply·destroy</span> 완주</div>
-    </div>
-    <div style="background:var(--dsurface);border:1px solid var(--dline);border-radius:22px;padding:26px 26px;height:368px">
-      <div class="mono" style="font-size:20px;font-weight:700;color:var(--dpstrong)">ISSUE 04 · 포털 EC2 유지 부담</div>
-      <div style="font-size:28px;font-weight:800;color:var(--dstrong);margin-top:10px;line-height:1.25">상시 켜 둔 EC2의 보안 패치·비용 부담</div>
-      <div style="font-size:21px;color:var(--dmuted);margin-top:14px;line-height:1.5"><b style="color:#7FD39B">해결 (PR #28):</b> Floe 포털 EC2를 제거해 공격 표면을 줄이고, 소개 서버는 필요할 때만 코드로 생성·정리</div>
-    </div>
-  </div>
-  <div class="abs" style="left:108px;top:646px;width:1310px;height:292px;background:var(--dpweak);border:1px solid var(--dpline);border-radius:28px;padding:36px 48px;display:flex;flex-direction:column;justify-content:center">
-    <div style="font-size:24px;font-weight:700;color:var(--dpstrong)">우리 팀이 얻은 핵심 결론</div>
-    <div style="margin-top:12px;font-size:46px;font-weight:800;line-height:1.28;color:var(--dstrong);letter-spacing:-0.02em">“반복해서 만들고 지울 인프라는 손이 아니라 코드로,<br>비밀값은 사람이 아니라 파이프라인이 다루게 하라”</div>
-    <div style="margin-top:16px;font-size:22px;color:var(--dmuted)">라이브 서버: <span class="mono" style="color:#7FD39B">https://floe.ivyberyl-lab.com</span> · CloudFront: <span class="mono" style="color:var(--dtext)">https://d2ai5qb4183u6q.cloudfront.net</span> · 포털: <span class="mono" style="color:var(--dtext)">https://portal.ivyberyl.com</span></div>
-  </div>
-  <img class="abs" src="assets/floro-happy.png" alt="환호하는 플로로" style="left:1476px;top:616px;width:270px">
-  <div class="abs" style="left:1416px;width:390px;top:896px;text-align:center;font-size:26px;font-weight:700;color:var(--dstrong)">감사합니다 · 질문 받겠습니다</div>
-  <div class="foot"><img src="assets/floro-icon.png" alt="">3조 · Floe 데모를 코드로 배포하다<span class="rub">평가 7 · 트러블슈팅 · 교훈 (10점)</span><b>22 / 22</b></div>
-
-  <aside class="notes"><p>마지막으로 과제를 수행하며 겪은 네 가지 문제와 교훈입니다.</p><p>첫째, 배포 스크립트가 S3 루트를 동기화해 상태 파일을 지울 뻔한 문제는 버킷을 세 칸(`site/ · bundles/ · state/`)으로 분리해 해결했습니다.</p><p>둘째, 여러 파일에 흩어진 포털 주소 오타는 단일 PR과 CI 검증으로 바로잡았습니다.</p><p>셋째, 11월 25일 겪었던 OIDC 역할 위임 실패와 넷째, 상시 켜 둔 포털 EC2의 보안 패치·비용 부담은 **PR 28번을 통해 온프레미스 상설 포털과 `infra-provisioning` 3층 러너 체계로 통합**하면서 한 번에 해결했습니다.</p><p>**"반복해서 만들고 지울 인프라는 손이 아니라 코드로, 비밀값은 사람이 아니라 파이프라인이 다루게 하라."** 이것이 저희 3조가 이번 프로젝트로 얻은 결론입니다. 경청해 주셔서 감사합니다. 질문 받겠습니다.</p><p>`[50초]`</p></aside>
-</section>
-
-</div>
-<div class="nav" id="nav"></div>
+</main>
+<p class="nav" id="nav" aria-live="polite"></p>
 <script>
 const $=s=>document.querySelector(s);
 const S=[...document.querySelectorAll('.slide')];
