@@ -6,7 +6,7 @@
 
 - **발표 일시:** 2026.12.01 (화) 13:00
 - **팀원 (5명):** 이재엽 · 송해광 · 오성준 · 김주경 · 박민혁
-- **분량:** 16:9 **15장 + 부록 "배포 과정" 6장** (`index.html`, 장마다 발표자 노트 `<aside class="notes">`) · 본문 15장 PDF `deck-v4.pdf`
+- **분량:** 16:9 **15장 + 부록 "배포 과정" 6장** (`index.html`, 장마다 발표자 노트 `<aside class="notes">`) · 본문 15장 PDF `deck-v4.pdf` · 부록까지 21장 PDF `deck-v4-appendix.pdf`
 - **시연 대본:** [`demo-script.md`](demo-script.md) — 누르는 차례와 할 말 (약 4분 30초)
 - **공개 주소:** https://2026-codyssey-final-proj.github.io/Floe-demo-slides/
 - **데모 주소:** https://floe.ivyberyl-lab.com (소개 서버 EC2) · https://d2ai5qb4183u6q.cloudfront.net (S3 + CloudFront)
