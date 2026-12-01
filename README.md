@@ -1,12 +1,12 @@
-<!-- claude-drafted: 2026-12-01 v4 — 22장을 15장으로 줄이고 글을 덜어 냄. 결(PELOVA v2)은 v3 그대로 -->
+<!-- claude-drafted: 2026-12-01 v4 — 22장을 15장으로 줄이고 글을 덜어 냄. 결(PELOVA v2)은 v3 그대로 · 같은 날 13시대에 부록 "배포 과정" 6장을 덱 끝에 더함 -->
 
-# Floe-demo-slides (v4 · 15장)
+# Floe-demo-slides (v4 · 15장 + 부록 6장)
 
 클라우드 컴퓨팅 팀 과제 3조 발표 덱 (**Floe 데모를 코드로 배포하다**).
 
 - **발표 일시:** 2026.12.01 (화) 13:00
 - **팀원 (5명):** 이재엽 · 송해광 · 오성준 · 김주경 · 박민혁
-- **분량:** 16:9 **15장** (`index.html`, 장마다 발표자 노트 `<aside class="notes">`) · 같은 내용 PDF `deck-v4.pdf`
+- **분량:** 16:9 **15장 + 부록 "배포 과정" 6장** (`index.html`, 장마다 발표자 노트 `<aside class="notes">`) · 본문 15장 PDF `deck-v4.pdf`
 - **시연 대본:** [`demo-script.md`](demo-script.md) — 누르는 차례와 할 말 (약 4분 30초)
 - **공개 주소:** https://2026-codyssey-final-proj.github.io/Floe-demo-slides/
 - **데모 주소:** https://floe.ivyberyl-lab.com (소개 서버 EC2) · https://d2ai5qb4183u6q.cloudfront.net (S3 + CloudFront)
@@ -20,6 +20,21 @@
 - **13 역할**: 맡은 일은 Jira 보드 기준. 오성준 · 김주경 · 박민혁의 결과는 한 칸으로 묶었다 — 모르는 부분은 배우며 채움(백엔드는 송해광에게, 팀으로 일하는 법은 이재엽에게) → 스스로 준비하고 공부할 바탕을 만듦.
 - **시연 3단계**: 발표자 노트북에서 `terraform plan`을 현장에서 돌린다(AWS는 바꾸지 않음). 안 되면 12장으로 넘어간다.
 - 결은 v3와 같다(바탕 `#F2F3F8` · 파랑 `#2B6BF3` 하나 · 다크 `#0F1218`). 머리말 줄 · 알약 배지 · 고정폭 장식 · 격자 배경은 뺐다.
+
+## 부록 — 배포 과정 (2026-12-01, 덱 끝 `#16` ~ `#21`)
+
+본문 15장은 그대로 두고 덱 끝에 여섯 장을 더했다. 바닥글에 `부록 · 배포 과정 A1 ~ A6`으로 표시한다.
+
+| 장 | 주소 끝 | 무엇 | 근거 |
+|---|---|---|---|
+| A1 | `#16` | 언제 · 누가 · 무엇을 배포했나 (11/15 ~ 12/1) | Floe-demo-page `docs/deploy-log.md` · PR 병합 기록 · Actions 실행 기록 |
+| A2 | `#17` | 정적 사이트 두 길(S3 + CloudFront · Cloudflare + 소개 서버)과 인증서(`tls.tf`) | `docs/actual-structure.md` · `infra/platform/tls.tf` · 12/1 13:28 주소 확인(응답 200) |
+| A3 | `#18` | Terraform 파일 20개 · 자원 36개와 PR마다 도는 `terraform-check` | `main`의 `.tf` 세기 · `.github/workflows/terraform-check.yml` · 실행 6번 모두 성공 |
+| A4 | `#19` | 포털 → 러너 → S3 → SSM 길과 지금 상태(됨 · 막힘 → 뺌 · 확인 필요 · 예정) | `docs/actual-structure.md` · PR #28 본문 · 11/25 provision 실행 기록 |
+| A5 | `#20` | 이 덱의 배포: GitHub Pages 검사 → 빌드 → 배포 | 이 저장소 `.github/workflows/pages.yml` · 실행 기록 |
+| A6 | `#21` | 실제로 쓴 명령 | 위 문서 · 실행 기록 |
+
+기록으로 확인하지 못한 것은 장에 "확인 필요"로 적었다: 러너 실행 번호 · 포털 템플릿 메뉴 이름(실행 저장소가 따로 있다), 11/17 사이트 첫 배포에 `scripts/deploy.sh`를 썼는지.
 
 ## 평가표 1 ~ 7 → 장
 
@@ -40,7 +55,7 @@
 | `←` `→` / `Space` / `PgUp` `PgDn` | 이전 / 다음 장 |
 | `Home` / `End` | 첫 장 / 마지막 장 |
 | `F` | 전체 화면 |
-| 주소 끝 `#1` ~ `#15` | 그 장으로 바로 |
+| 주소 끝 `#1` ~ `#21` | 그 장으로 바로 (`#16`부터 부록) |
 | 인쇄 (`⌘P`) | 한 장에 한 쪽 PDF (배경 그래픽 켜기) |
 
 ## 보안 및 민감정보 원칙
